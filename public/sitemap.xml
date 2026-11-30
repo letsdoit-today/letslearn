@@ -6,7 +6,7 @@
     xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
     <url>
         <loc>https://learn.letsdoit.today/</loc>
-        <lastmod>2026-11-28T00:30:19.000Z</lastmod>
+        <lastmod>2026-11-28T01:41:12.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -18,7 +18,7 @@
     </url>
     <url>
         <loc>https://learn.letsdoit.today/friction-inclined-plane/</loc>
-        <lastmod>2026-11-27T00:42:46.000Z</lastmod>
+        <lastmod>2026-11-28T01:41:12.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -103,6 +103,31 @@
     <url>
         <loc>https://learn.letsdoit.today/quadratic-function-graph/</loc>
         <lastmod>2026-11-27T00:42:46.000Z</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/series-parallel-circuits/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/ohm-law/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/electric-power/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/household-circuit/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/electromagnet/</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>

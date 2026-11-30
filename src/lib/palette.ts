@@ -28,8 +28,24 @@ export const palette = {
 
   // 电磁（颜色即语义，全站统一）
   field: '#6366f1', // indigo-500 磁场（× 符号阵列）
-  current: '#f43f5e', // rose-500 感应电流与流动小点
+  current: '#f43f5e', // rose-500 电流与流动标记
   emf: '#10b981', // emerald-500 动生电动势 ε
+
+  // 电学（颜色即语义，全站统一）
+  circuitWire: '#475569', // slate-600 导线
+  circuitNode: '#1e293b', // slate-800 节点 / 接线柱
+  circuitSource: '#f59e0b', // amber-500 电源 / 电池
+  circuitResistor: '#b45309', // amber-700 电阻 / 用电器
+  circuitVoltage: '#10b981', // emerald-500 电压
+  circuitPower: '#ea580c', // orange-600 电功率 / 亮度
+  circuitHeat: '#dc2626', // red-600 焦耳热
+  circuitGround: '#64748b', // slate-500 接地
+  lineLive: '#dc2626', // red-600 火线 L
+  lineNeutral: '#2563eb', // blue-600 零线 N
+  lineEarth: '#16a34a', // green-600 地线
+  ironCore: '#94a3b8', // slate-400 铁芯
+  magnetN: '#dc2626', // red-600 N 极
+  magnetS: '#2563eb', // blue-600 S 极
 
   // 介质 / 结构
   water: '#38bdf8', // sky-400 水域填充

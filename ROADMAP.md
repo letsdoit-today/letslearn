@@ -98,6 +98,7 @@
 
 | change | 对应方向 | 规划状态 | 实施状态 |
 | --- | --- | --- | --- |
+| `add-middle-school-electricity` | 物理·电学 P0/P1：串并联、欧姆定律、电功率、家庭电路、电磁铁 | 已完成（proposal / 5 specs / design / tasks） | 已完成 |
 | `add-photosynthesis-respiration` | 生物·代谢 P0：光合作用与呼吸作用（速率对比） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-mendel-inheritance` | 生物·遗传 P0：孟德尔遗传（一对相对性状） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-quadratic-function-graph` | 数学·函数 P0：二次函数图像与参数（纯滑块参数驱动） | 已完成（proposal / specs / design / tasks） | 已完成 |
@@ -107,6 +108,7 @@
 > `add-plane-mirror-imaging` 已实施并归档至 `openspec/changes/archive/2026-11-26-add-plane-mirror-imaging/`，主规格落在 `openspec/specs/plane-mirror-imaging/spec.md`；它是光学「光的反射」段的首个条目，补齐了平面镜成像（反射定律、虚像、作图）的缺失。
 > `add-solubility-curve` 已实施并归档至 `openspec/changes/archive/2026-11-26-add-solubility-curve/`，主规格落在 `openspec/specs/solubility-curve/spec.md`；它是化学学科的首个条目，`category: "chemistry"` 的归类链路已验证可用。
 > `add-quadratic-function-graph` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-quadratic-function-graph/`，主规格落在 `openspec/specs/quadratic-function-graph/spec.md`；它是数学学科的首个条目，同时验证了 `category: "math"` 的归类链路与侧栏「数学」分组可用。
+> `add-middle-school-electricity` 的 5 个演示（串并联电路、欧姆定律、电功率、家庭电路、电磁铁）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与 94 项端到端断言，已归档至 `openspec/changes/archive/2026-11-30-add-middle-school-electricity/`，主规格落在 `openspec/specs/` 下对应的 5 个目录；它把初中电学整段补齐，物理 demo 数由 12 增至 17。
 > `optimize-friction-inclined-plane` 的 12 项任务已全部完成（倾角与质量滑块、临界斜面幽灵板、四态状态机、初速度上滑、6 项 KPI、考点速查区），并已归档至 `openspec/changes/archive/2026-11-30-optimize-friction-inclined-plane/`，主规格落在 `openspec/specs/friction-inclined-plane/spec.md`（归档前已与 delta 逐字一致，无需再同步）。
 
 ---
@@ -116,18 +118,18 @@
 | 学科 | 小学 | 初中 | 高中 | 合计 |
 | --- | --- | --- | --- | --- |
 | 数学 | 0 | 1 | 0 | **1** |
-| 物理 | 0 | 9 | 5 | **11** |
+| 物理 | 1 | 15 | 5 | **17** |
 | 化学 | 0 | 1 | 0 | **1** |
 | 地理 | 0 | 0 | 0 | **0** |
 | 生物 | 0 | 2 | 0 | **2** |
 
-物理的 11 个 demo 中，有 3 个同时适用初中与高中（斜面摩擦、空气-水折射、磁铁插入线圈）、1 个同时适用初中与小学（平面镜成像），故分学段计数之和大于总数。
+物理的 17 个 demo 中，有 3 个同时适用初中与高中（斜面摩擦、空气-水折射、磁铁插入线圈）、1 个同时适用初中与小学（平面镜成像），故分学段计数之和大于总数。
 
 按「初中优先 + 缺口最大」两个条件，本轮先补**初中化学**（溶解度曲线，见 3.2 节），随后补**初中生物**（孟德尔遗传与光合作用-呼吸作用，见 3.4 节）与**初中数学**（二次函数图像与参数，见 3.1 节）。仅剩**地理**未开工，候选清单保留在 3.3 节以防遗漏。初中段剩余条目的目标日期统一见第 0 节。
 
 ---
 
-## 2. 物理（现有 11 个 demo）
+## 2. 物理（现有 17 个 demo）
 
 `[x]` 已完成　`[ ]` 未开始　括号内为学段
 
@@ -165,21 +167,21 @@
 
 > 更正旧结论：README 曾标注「光学 4/6，已接近饱和，边际价值低」。该判断仅对「透镜 + 折射」这一段成立。反射（平面镜）整段缺失，波动光学（干涉/衍射/偏振）完全空白，光学仍是缺口最大的章节之一。
 
-### 2.3 电磁学 2/9
+### 2.3 电磁学 7/9
 
 | 状态 | 条目 | 学段 | slug |
 | --- | --- | --- | --- |
-| [ ] | 串并联电路与电流规律 | 初中 | `series-parallel-circuits` |
-| [ ] | 欧姆定律与伏安法测电阻 | 初中 | `ohm-law` |
-| [ ] | 电功率与焦耳定律 | 初中 | `electric-power` |
-| [ ] | 家庭电路与安全用电 | 初中 | `household-circuit` |
-| [ ] | 电流的磁效应与电磁铁 | 初中 | `electromagnet` |
+| [x] | 串并联电路与电流规律 | 初中 | `series-parallel-circuits` |
+| [x] | 欧姆定律与伏安法测电阻 | 初中 | `ohm-law` |
+| [x] | 电功率与焦耳定律 | 初中 | `electric-power` |
+| [x] | 家庭电路与安全用电 | 初中 | `household-circuit` |
+| [x] | 电流的磁效应与电磁铁 | 初中 | `electromagnet` |
 | [x] | 电磁感应（导体棒切割磁感线） | 高中 | `electromagnetic-induction` |
 | [x] | 磁铁插入/拔出线圈 | 初中 / 高中 | `magnet-coil-induction` |
 | [ ] | 库仑定律/电场 | 高中 | — |
 | [ ] | 磁场/洛伦兹力 | 高中 | — |
 
-> 本节是初中段**最大的覆盖空洞**：此前 2 个 demo 均为高中或跨段，初中电学（串并联、欧姆定律、电功率、家庭电路、电生磁）整段为 0。2026-11-30 → 12-02 由 change `add-middle-school-electricity` 一次补足 5 条，目标日期见第 0 节。
+> 本节曾是初中段**最大的覆盖空洞**：原有 2 个 demo 均为高中或跨段，初中电学（串并联、欧姆定律、电功率、家庭电路、电生磁）整段为 0。change `add-middle-school-electricity` 已一次补足 5 条，初中电学从 0 覆盖推进到整段闭合，剩余 2 条为高中段（库仑定律/电场、磁场/洛伦兹力）。
 
 ### 2.4 波动 0/2（均为高中段，只保留纯机械波）
 
@@ -352,7 +354,7 @@
 
 ### 已决定
 
-1. **站点范围：小学 / 初中 / 高中的 数学、物理、化学、地理、生物 五科。** 当前物理 11 个 demo、化学 1 个 demo、生物 2 个 demo、数学 1 个 demo，地理待建。
+1. **站点范围：小学 / 初中 / 高中的 数学、物理、化学、地理、生物 五科。** 当前物理 17 个 demo、化学 1 个 demo、生物 2 个 demo、数学 1 个 demo，地理待建。
 2. **优先级：先学段、后学科 —— 初中 > 小学 > 高中。**
 3. **干涉 / 衍射 / 偏振 归入「物理·光学」**（方案 A）。
    - 在光学章节内新增「波动光学」子系列，波动章节只保留多普勒、驻波等纯机械波内容。
