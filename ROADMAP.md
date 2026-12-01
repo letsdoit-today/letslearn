@@ -6,7 +6,7 @@
 
 **站点定位：** 面向小学、初中、高中的交互式理科演示平台。
 **覆盖学科：** 数学 / 物理 / 化学 / 地理 / 生物。
-**当前状态：** 已上线的 16 个 demo 中，物理 12 个、化学 1 个、生物 2 个、数学 1 个；地理仍未开工。
+**当前状态：** 已上线的 26 个 demo 中，物理 22 个、化学 1 个、生物 2 个、数学 1 个；地理仍未开工。
 
 ## 优先级约定
 
@@ -102,6 +102,7 @@
 | `add-photosynthesis-respiration` | 生物·代谢 P0：光合作用与呼吸作用（速率对比） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-mendel-inheritance` | 生物·遗传 P0：孟德尔遗传（一对相对性状） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-quadratic-function-graph` | 数学·函数 P0：二次函数图像与参数（纯滑块参数驱动） | 已完成（proposal / specs / design / tasks） | 已完成 |
+| `add-middle-school-mechanics` | 物理·力学 P0/P1：压强、浮力、功和机械能、滑轮组、机械运动 | 已完成（proposal / 5 specs / design / tasks） | 已完成 |
 
 > `add-photosynthesis-respiration` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-photosynthesis-respiration/`，主规格落在 `openspec/specs/photosynthesis-respiration/spec.md`；它把生物学科从「遗传」推进到「代谢」，以昼夜光照循环 + 光合/呼吸速率曲线讲清「净速率 = 光合 − 呼吸」与光补偿点。
 > `add-mendel-inheritance` 已实施，主规格落在 `openspec/specs/mendel-inheritance/spec.md`（归档后生效）；它是生物学科的首个条目，同时验证了 `category: "biology"` 的归类链路与侧栏「生物」分组可用。
@@ -109,6 +110,7 @@
 > `add-solubility-curve` 已实施并归档至 `openspec/changes/archive/2026-11-26-add-solubility-curve/`，主规格落在 `openspec/specs/solubility-curve/spec.md`；它是化学学科的首个条目，`category: "chemistry"` 的归类链路已验证可用。
 > `add-quadratic-function-graph` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-quadratic-function-graph/`，主规格落在 `openspec/specs/quadratic-function-graph/spec.md`；它是数学学科的首个条目，同时验证了 `category: "math"` 的归类链路与侧栏「数学」分组可用。
 > `add-middle-school-electricity` 的 5 个演示（串并联电路、欧姆定律、电功率、家庭电路、电磁铁）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与 94 项端到端断言，已归档至 `openspec/changes/archive/2026-11-30-add-middle-school-electricity/`，主规格落在 `openspec/specs/` 下对应的 5 个目录；它把初中电学整段补齐，物理 demo 数由 12 增至 17。
+> `add-middle-school-mechanics` 的 5 个演示（压强、浮力、功和机械能、滑轮组、机械运动与速度图像）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与 131 项端到端断言，主规格将落在 `openspec/specs/` 下对应的 5 个目录；它把初中力学整段补齐，物理 demo 数由 17 增至 22。
 > `optimize-friction-inclined-plane` 的 12 项任务已全部完成（倾角与质量滑块、临界斜面幽灵板、四态状态机、初速度上滑、6 项 KPI、考点速查区），并已归档至 `openspec/changes/archive/2026-11-30-optimize-friction-inclined-plane/`，主规格落在 `openspec/specs/friction-inclined-plane/spec.md`（归档前已与 delta 逐字一致，无需再同步）。
 
 ---
@@ -118,40 +120,40 @@
 | 学科 | 小学 | 初中 | 高中 | 合计 |
 | --- | --- | --- | --- | --- |
 | 数学 | 0 | 1 | 0 | **1** |
-| 物理 | 1 | 15 | 5 | **17** |
+| 物理 | 1 | 20 | 5 | **22** |
 | 化学 | 0 | 1 | 0 | **1** |
 | 地理 | 0 | 0 | 0 | **0** |
 | 生物 | 0 | 2 | 0 | **2** |
 
-物理的 17 个 demo 中，有 3 个同时适用初中与高中（斜面摩擦、空气-水折射、磁铁插入线圈）、1 个同时适用初中与小学（平面镜成像），故分学段计数之和大于总数。
+物理的 22 个 demo 中，有 3 个同时适用初中与高中（斜面摩擦、空气-水折射、磁铁插入线圈）、1 个同时适用初中与小学（平面镜成像），故分学段计数之和大于总数。
 
 按「初中优先 + 缺口最大」两个条件，本轮先补**初中化学**（溶解度曲线，见 3.2 节），随后补**初中生物**（孟德尔遗传与光合作用-呼吸作用，见 3.4 节）与**初中数学**（二次函数图像与参数，见 3.1 节）。仅剩**地理**未开工，候选清单保留在 3.3 节以防遗漏。初中段剩余条目的目标日期统一见第 0 节。
 
 ---
 
-## 2. 物理（现有 17 个 demo）
+## 2. 物理（现有 22 个 demo）
 
 `[x]` 已完成　`[ ]` 未开始　括号内为学段
 
-### 2.1 力学 4/13
+### 2.1 力学 9/13
 
 | 状态 | 条目 | 学段 | slug |
 | --- | --- | --- | --- |
 | [x] | 球体落液（浮力/流体阻力） | 初中 | `falling-ball` |
 | [x] | 斜面摩擦（临界角/受力分解/上滑反向） | 初中 / 高中 | `friction-inclined-plane` |
 | [x] | 杠杆力矩 | 初中 | `lever-balance` |
-| [ ] | 压强（固体 / 液体） | 初中 | `pressure` |
-| [ ] | 浮力与阿基米德原理 | 初中 | `buoyancy` |
-| [ ] | 功和机械能 | 初中 | `work-energy` |
-| [ ] | 滑轮组与机械效率 | 初中 | `pulley` |
-| [ ] | 机械运动与速度图像 | 初中 | `motion-graph` |
+| [x] | 压强（固体 / 液体） | 初中 | `pressure` |
+| [x] | 浮力与阿基米德原理 | 初中 | `buoyancy` |
+| [x] | 功和机械能 | 初中 | `work-energy` |
+| [x] | 滑轮组与机械效率 | 初中 | `pulley` |
+| [x] | 机械运动与速度图像 | 初中 | `motion-graph` |
 | [x] | 单摆/简谐振动 | 高中 | `pendulum-oscillation` |
 | [ ] | 抛体运动 | 高中 | — |
 | [ ] | 碰撞/动量守恒 | 高中 | — |
 | [ ] | 弹簧振子 | 高中 | — |
 | [ ] | 圆周运动 | 高中 | — |
 
-> 2026-12-02 → 12-04 补入 5 条初中力学条目（change `add-middle-school-mechanics`），目标日期见第 0 节。此前力学缺口不在「数量」而在「初中段覆盖」：压强与浮力只有 `falling-ball` 沾到浮力一角，功、机械能、滑轮组、机械运动整段空白。
+> 2026-12-02 → 12-04 的 5 条初中力学条目（change `add-middle-school-mechanics`）已全部上线：压强（固体 / 液体）、浮力与阿基米德原理、功和机械能、滑轮组与机械效率、机械运动与速度图像。此前力学缺口不在「数量」而在「初中段覆盖」：压强与浮力只有 `falling-ball` 沾到浮力一角，功、机械能、滑轮组、机械运动整段空白；本轮补齐后初中力学核心考点闭合。
 
 ### 2.2 光学 6 个 demo（专题详见第 4 节）
 
@@ -354,7 +356,7 @@
 
 ### 已决定
 
-1. **站点范围：小学 / 初中 / 高中的 数学、物理、化学、地理、生物 五科。** 当前物理 17 个 demo、化学 1 个 demo、生物 2 个 demo、数学 1 个 demo，地理待建。
+1. **站点范围：小学 / 初中 / 高中的 数学、物理、化学、地理、生物 五科。** 当前物理 22 个 demo、化学 1 个 demo、生物 2 个 demo、数学 1 个 demo，地理待建。
 2. **优先级：先学段、后学科 —— 初中 > 小学 > 高中。**
 3. **干涉 / 衍射 / 偏振 归入「物理·光学」**（方案 A）。
    - 在光学章节内新增「波动光学」子系列，波动章节只保留多普勒、驻波等纯机械波内容。

@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import type { Svg, G, Path } from '@svgdotjs/svg.js';
+import type { Svg, G, Path, Text } from '@svgdotjs/svg.js';
 import { Matrix } from '@svgdotjs/svg.js';
 import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
@@ -83,6 +83,7 @@ const ConcaveLensSim: React.FC = () => {
     s: Svg;
     objectArrow: G;
     imageArrow: G;
+    imageLabel: Text;
     rays: {
       incidentParallel: Path;
       refractedParallel: Path;
@@ -97,7 +98,7 @@ const ConcaveLensSim: React.FC = () => {
 
   const updateScene = useCallback((u: number) => {
     if (!snapRef.current) return;
-    const { objectArrow, imageArrow, rays } = snapRef.current;
+    const { objectArrow, imageArrow, imageLabel, rays } = snapRef.current;
 
     const phys = calculateThinLens(u, -CONFIG.f);
     setData({
@@ -115,6 +116,10 @@ const ConcaveLensSim: React.FC = () => {
 
     objectArrow.transform(new Matrix().translate(objX, objY));
     imageArrow.transform(new Matrix().translate(imgX, objY).scale(phys.m, phys.m, imgX, objY));
+    // 凹透镜永远只成虚像，用虚线空心箭头与“虚像”标注区别于实像
+    imageLabel
+      .attr({ x: imgX, y: objY - objH * phys.m - 12 })
+      .opacity(0.9);
 
     const objTopY = objY - objH;
 
@@ -285,15 +290,23 @@ const ConcaveLensSim: React.FC = () => {
     s.text("主光轴").move(cx - CONFIG.axisLength / 2, cy).fill(palette.canvasText).font({ size: "12px" });
 
     // Helpers
-    const createArrow = (color: string) => {
+    const createArrow = (color: string, dashed = false) => {
       const g = s.group();
-      g.line(0, 0, 0, -60).stroke({ color: color, width: 4 });
-      g.polygon("-5,-60 5,-60 0,-75").fill(color);
+      if (dashed) {
+        // 虚像：虚线空心箭头，表示那里并没有光线真正会聚（与平面镜演示的画法一致）
+        g.line(0, 0, 0, -60).stroke({ color: color, width: 4, linecap: 'round', dasharray: '7,5' });
+        g.polygon('-5,-60 5,-60 0,-75')
+          .fill('none')
+          .stroke({ color: color, width: 2, dasharray: '4,3' });
+      } else {
+        g.line(0, 0, 0, -60).stroke({ color: color, width: 4 });
+        g.polygon('-5,-60 5,-60 0,-75').fill(color);
+      }
       return g;
     };
 
     const objectArrow = createArrow(palette.object);
-    const imageArrow = createArrow(palette.object).opacity(0.7);
+    const imageArrow = createArrow(palette.reference, true).opacity(1);
 
     const rayAttr = { color: palette.ray, width: 2 };
     const dashedRayAttr = { color: palette.ray, width: 1, dasharray: "4,4" };
@@ -309,7 +322,12 @@ const ConcaveLensSim: React.FC = () => {
       thirdVirtual: s.path("").stroke(dashedRayAttr).fill("none")
     };
 
-    snapRef.current = { s, objectArrow, imageArrow, rays };
+    const imageLabel = s.text('虚像')
+      .attr({ 'text-anchor': 'middle' })
+      .fill(palette.canvasText)
+      .font({ size: '12px', weight: 'bold' });
+
+    snapRef.current = { s, objectArrow, imageArrow, imageLabel, rays };
     updateScene(300);
   });
 

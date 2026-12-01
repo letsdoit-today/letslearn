@@ -110,8 +110,11 @@ const ConvexLensSim: React.FC = () => {
   const snapRef = useRef<{
     s: Svg;
     objectArrow: G;
-    imageArrow: G;
+    realImageArrow: G;
+    virtualImageArrow: G;
+    imageLabel: Text;
     screenGroup: G;
+    occluder: G;
     marks: { dot: Circle; label: Text; kind: 'F' | '2F' | "F'" | "2F'" | 'O' }[];
     zones: { id: ZoneId; rect: Rect; label: Text }[];
     rays: {
@@ -121,6 +124,12 @@ const ConvexLensSim: React.FC = () => {
       virtualParallel: Path;
       virtualCenter: Path;
       virtualThird: Path;
+    };
+    lowerRays: {
+      first: Path;
+      second: Path;
+      virtualFirst: Path;
+      virtualSecond: Path;
     };
   } | null>(null);
 
@@ -162,7 +171,8 @@ const ConvexLensSim: React.FC = () => {
   const updateScene = useCallback(
     (nextU: number, nextF: number) => {
       if (!snapRef.current) return;
-      const { objectArrow, imageArrow, screenGroup, rays } = snapRef.current;
+      const { objectArrow, realImageArrow, virtualImageArrow, imageLabel, screenGroup, occluder, rays, lowerRays } =
+        snapRef.current;
 
       const phys = calculateThinLens(nextU, nextF);
       const isParallel = !Number.isFinite(phys.v);
@@ -211,15 +221,38 @@ const ConvexLensSim: React.FC = () => {
       rays.virtualParallel.plot('');
       rays.virtualCenter.plot('');
       rays.virtualThird.plot('');
+      lowerRays.first.plot('');
+      lowerRays.second.plot('');
+      lowerRays.virtualFirst.plot('');
+      lowerRays.virtualSecond.plot('');
+
+      // 遮挡板：覆盖透镜上半部分，只在下半部分透光
+      const occludedNow = stateRef.current.occluded;
+      if (occludedNow) occluder.show();
+      else occluder.hide();
+
+      const lensLeftX = CONFIG.centerX - CONFIG.lensWidth / 2 - 6;
+      // 落点在透镜上半部分（y < 光心）的光线会被遮挡板挡住
+      const blocked = (hitY: number) => occludedNow && hitY < CONFIG.centerY - 0.5;
+      // 被挡住的光线止于遮挡板左表面
+      const blockedStop = (hitY: number) => {
+        const stopX = Math.max(lensLeftX, objX + 1);
+        const stopY = objTopY + ((hitY - objTopY) * (stopX - objX)) / (CONFIG.centerX - objX);
+        return `L${stopX},${stopY}`;
+      };
 
       if (isParallel) {
         // u = f：像在无穷远，两条出射光线平行
-        imageArrow.opacity(0);
+        realImageArrow.opacity(0);
+        virtualImageArrow.opacity(0);
+        imageLabel.text('');
         const slopeParallel = (CONFIG.centerY - objTopY) / nextF;
         rays.parallel.plot(
-          `M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L${CONFIG.width},${
-            objTopY + slopeParallel * toRight
-          }`,
+          blocked(objTopY)
+            ? `M${objX},${objTopY} ${blockedStop(objTopY)}`
+            : `M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L${CONFIG.width},${
+                objTopY + slopeParallel * toRight
+              }`,
         );
         const slopeCenter = (CONFIG.centerY - objTopY) / nextU;
         rays.center.plot(
@@ -231,28 +264,46 @@ const ConvexLensSim: React.FC = () => {
       }
 
       const imgTopY = objY - objH * phys.m;
-      imageArrow.opacity(stateRef.current.occluded ? 0.35 : 0.7);
-      imageArrow.transform(
+      // 实像用实心箭头，虚像用虚线空心箭头，避免两种像在画面上看起来一样
+      const isVirtual = phys.v < 0;
+      const activeArrow = isVirtual ? virtualImageArrow : realImageArrow;
+      const inactiveArrow = isVirtual ? realImageArrow : virtualImageArrow;
+      inactiveArrow.opacity(0);
+      activeArrow.opacity(occludedNow ? (isVirtual ? 0.5 : 0.35) : isVirtual ? 1 : 0.7);
+      activeArrow.transform(
         new Matrix().translate(imgX, objY).scale(Math.abs(phys.m), phys.m, imgX, objY),
       );
+      imageLabel
+        .text(isVirtual ? '虚像' : '实像')
+        .attr({ x: imgX, y: isVirtual ? imgTopY - 12 : imgTopY + 20 })
+        .fill(palette.canvasText)
+        .opacity(occludedNow ? 0.35 : 0.9);
 
       if (phys.v > 0) {
-        rays.parallel.plot(`M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L${imgX},${imgTopY}`);
+        rays.parallel.plot(
+          blocked(objTopY)
+            ? `M${objX},${objTopY} ${blockedStop(objTopY)}`
+            : `M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L${imgX},${imgTopY}`,
+        );
         rays.center.plot(
           `M${objX},${objTopY} L${CONFIG.centerX},${CONFIG.centerY} L${imgX},${imgTopY}`,
         );
       } else {
         const slopeParallel = (CONFIG.centerY - objTopY) / nextF;
         rays.parallel.plot(
-          `M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L${CONFIG.width},${
-            objTopY + slopeParallel * toRight
-          }`,
+          blocked(objTopY)
+            ? `M${objX},${objTopY} ${blockedStop(objTopY)}`
+            : `M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L${CONFIG.width},${
+                objTopY + slopeParallel * toRight
+              }`,
         );
         const slopeCenter = (CONFIG.centerY - objTopY) / nextU;
         rays.center.plot(
           `M${objX},${objTopY} L${CONFIG.width},${CONFIG.centerY + slopeCenter * toRight}`,
         );
-        rays.virtualParallel.plot(`M${CONFIG.centerX},${objTopY} L${imgX},${imgTopY}`);
+        if (!blocked(objTopY)) {
+          rays.virtualParallel.plot(`M${CONFIG.centerX},${objTopY} L${imgX},${imgTopY}`);
+        }
         rays.virtualCenter.plot(`M${CONFIG.centerX},${CONFIG.centerY} L${imgX},${imgTopY}`);
       }
 
@@ -262,13 +313,43 @@ const ConvexLensSim: React.FC = () => {
       if (Math.abs(denom) > 1e-6) {
         const yLens = CONFIG.centerY + ((objTopY - CONFIG.centerY) * nextF) / denom;
         if (Math.abs(yLens) < 4000) {
-          rays.third.plot(`M${objX},${objTopY} L${CONFIG.centerX},${yLens} L${CONFIG.width},${yLens}`);
-          if (phys.v < 0) rays.virtualThird.plot(`M${CONFIG.centerX},${yLens} L${imgX},${imgTopY}`);
+          if (blocked(yLens)) {
+            rays.third.plot(`M${objX},${objTopY} ${blockedStop(yLens)}`);
+          } else {
+            rays.third.plot(
+              `M${objX},${objTopY} L${CONFIG.centerX},${yLens} L${CONFIG.width},${yLens}`,
+            );
+            if (phys.v < 0) rays.virtualThird.plot(`M${CONFIG.centerX},${yLens} L${imgX},${imgTopY}`);
+          }
         } else {
           rays.third.plot('');
         }
       } else {
         rays.third.plot('');
+      }
+
+      if (occludedNow) {
+        // 只露出透镜下半部分时，经下半部分出射的光线仍汇聚到同一像点：像完整、但进入的光变少而变暗
+        const lowerHits = [
+          CONFIG.centerY + CONFIG.lensHeight / 4,
+          CONFIG.centerY + CONFIG.lensHeight / 2 - 14,
+        ];
+        const solidPaths = [lowerRays.first, lowerRays.second];
+        const virtualPaths = [lowerRays.virtualFirst, lowerRays.virtualSecond];
+        lowerHits.forEach((hitY, index) => {
+          if (phys.v > 0) {
+            solidPaths[index].plot(
+              `M${objX},${objTopY} L${CONFIG.centerX},${hitY} L${imgX},${imgTopY}`,
+            );
+          } else {
+            const endY =
+              hitY + ((hitY - imgTopY) * (CONFIG.width - CONFIG.centerX)) / (CONFIG.centerX - imgX);
+            solidPaths[index].plot(
+              `M${objX},${objTopY} L${CONFIG.centerX},${hitY} L${CONFIG.width},${endY}`,
+            );
+            virtualPaths[index].plot(`M${CONFIG.centerX},${hitY} L${imgX},${imgTopY}`);
+          }
+        });
       }
 
       redrawStatic(nextF, nextU);
@@ -424,6 +505,25 @@ const ConvexLensSim: React.FC = () => {
       CONFIG.centerY + CONFIG.lensHeight / 2,
     ).stroke({ color: palette.reference, width: 1, dasharray: '2,2', opacity: 0.5 });
 
+    // 遮挡板：覆盖透镜上半部分（默认隐藏，点击“遮住透镜上半部分”后显示）
+    const occluder = s.group();
+    occluder
+      .rect(CONFIG.lensWidth + 12, CONFIG.lensHeight / 2 + 6)
+      .move(CONFIG.centerX - CONFIG.lensWidth / 2 - 6, CONFIG.centerY - CONFIG.lensHeight / 2 - 6)
+      .radius(3)
+      .fill({ color: palette.objectStroke, opacity: 0.9 })
+      .stroke({ color: palette.objectStroke, width: 2 });
+    occluder
+      .text('遮挡板')
+      .attr({
+        x: CONFIG.centerX + CONFIG.lensWidth / 2 + 10,
+        y: CONFIG.centerY - CONFIG.lensHeight / 2 + 20,
+        'text-anchor': 'start',
+      })
+      .fill(palette.objectStroke)
+      .font({ size: '11px', weight: 'bold' });
+    occluder.hide();
+
     // 焦点 / 倍焦点 / 光心标记（位置随焦距重绘）
     const marks = (['F', '2F', "F'", "2F'", 'O'] as const).map((kind) => {
       const dot = s.circle(8).center(CONFIG.centerX, CONFIG.centerY).fill(palette.canvasText);
@@ -456,15 +556,24 @@ const ConvexLensSim: React.FC = () => {
     );
 
     // Helpers
-    const createArrow = (color: string) => {
+    const createArrow = (color: string, dashed = false) => {
       const g = s.group();
-      g.line(0, 0, 0, -60).stroke({ color, width: 4 });
-      g.polygon('-5,-60 5,-60 0,-75').fill(color);
+      if (dashed) {
+        // 虚像：虚线空心箭头，表示那里并没有光线真正会聚（与平面镜演示的画法一致）
+        g.line(0, 0, 0, -60).stroke({ color, width: 4, linecap: 'round', dasharray: '7,5' });
+        g.polygon('-5,-60 5,-60 0,-75')
+          .fill('none')
+          .stroke({ color, width: 2, dasharray: '4,3' });
+      } else {
+        g.line(0, 0, 0, -60).stroke({ color, width: 4 });
+        g.polygon('-5,-60 5,-60 0,-75').fill(color);
+      }
       return g;
     };
 
     const objectArrow = createArrow(palette.object);
-    const imageArrow = createArrow(palette.object).opacity(0.7);
+    const realImageArrow = createArrow(palette.object).opacity(0.7);
+    const virtualImageArrow = createArrow(palette.reference, true).opacity(0);
 
     const rayAttr = { color: palette.ray, width: 2 };
     const virtualRayAttr = { color: palette.ray, width: 1, dasharray: '4,4' };
@@ -478,7 +587,33 @@ const ConvexLensSim: React.FC = () => {
       virtualThird: s.path('').stroke(virtualRayAttr).fill('none'),
     };
 
-    snapRef.current = { s, objectArrow, imageArrow, screenGroup, marks, zones, rays };
+    // 遮挡后经透镜下半部分出射的光线（默认隐藏）
+    const lowerRays = {
+      first: s.path('').stroke(rayAttr).fill('none'),
+      second: s.path('').stroke(rayAttr).fill('none'),
+      virtualFirst: s.path('').stroke(virtualRayAttr).fill('none'),
+      virtualSecond: s.path('').stroke(virtualRayAttr).fill('none'),
+    };
+
+    const imageLabel = s
+      .text('')
+      .attr({ 'text-anchor': 'middle' })
+      .fill(palette.object)
+      .font({ size: '12px', weight: 'bold' });
+
+    snapRef.current = {
+      s,
+      objectArrow,
+      realImageArrow,
+      virtualImageArrow,
+      imageLabel,
+      screenGroup,
+      occluder,
+      marks,
+      zones,
+      rays,
+      lowerRays,
+    };
     updateScene(stateRef.current.u, stateRef.current.f);
   });
 
@@ -667,6 +802,11 @@ const ConvexLensSim: React.FC = () => {
           >
             {occluded ? '已遮住透镜上半部分' : '遮住透镜上半部分'}
           </Button>
+          {occluded && (
+            <p className="text-xs text-muted-foreground">
+              透镜上半部分被遮挡，落点在上半部分的光线被挡住，只有经下半部分透出的光参与成像：像仍然完整，但进入透镜的光变少，亮度变低。
+            </p>
+          )}
         </div>
       </DemoSidebar>
     </DemoPage>

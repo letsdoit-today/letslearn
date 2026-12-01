@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Beaker, Triangle, Waves, Glasses, EyeIcon, FlaskConical, Scale, Gauge, Magnet, Zap, TestTubes, FlipHorizontal, Dna, Leaf, FunctionSquare, BookOpen, CircuitBoard, Activity, Lightbulb, PlugZap } from 'lucide-react';
+import { Beaker, Triangle, Waves, Glasses, EyeIcon, FlaskConical, Scale, Gauge, Magnet, Zap, TestTubes, FlipHorizontal, Dna, Leaf, FunctionSquare, BookOpen, CircuitBoard, Activity, Lightbulb, PlugZap, Weight, Droplets, TrendingUp, Cog, LineChart } from 'lucide-react';
 
 const iconMap: Record<string, ComponentType<{ className?: string }>> = {
   'falling-ball': Beaker,
@@ -23,6 +23,11 @@ const iconMap: Record<string, ComponentType<{ className?: string }>> = {
   'electric-power': Lightbulb,
   'household-circuit': PlugZap,
   electromagnet: Magnet,
+  pressure: Weight,
+  buoyancy: Droplets,
+  'work-energy': TrendingUp,
+  pulley: Cog,
+  'motion-graph': LineChart,
 };
 
 const fallbackIcon: ComponentType<{ className?: string }> = FlaskConical;

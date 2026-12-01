@@ -23,6 +23,15 @@ export const palette = {
   forceComponent: '#9333ea', // purple-600 重力分力 Gx
   forceTension: '#0891b2', // cyan-600 绳张力 T
 
+  // 力学（颜色即语义，全站统一）
+  forceApplied: '#0f766e', // teal-700 推力 / 拉力 F
+  energyKinetic: '#0284c7', // sky-600 动能 Ek
+  energyPotential: '#7c3aed', // violet-600 重力势能 Ep
+  energyInternal: '#dc2626', // red-600 内能（与 circuitHeat 同源）
+  pulleyRope: '#78716c', // stone-500 绳
+  pulleyWheel: '#64748b', // slate-500 滑轮轮体
+  motionCurve: '#4338ca', // indigo-700 运动图像曲线与工作点
+
   // 光
   ray: '#dc2626', // red-600 光线（实线光路）
 

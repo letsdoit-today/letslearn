@@ -105,7 +105,9 @@ const LensImagingRules: React.FC = () => {
   const snapRef = useRef<{
     s: Svg;
     objectArrow: G;
-    imageArrow: G;
+    realImageArrow: G;
+    virtualImageArrow: G;
+    imageLabel: Text;
     caseLabel: Text;
     rays: {
       parallel: Path;
@@ -118,7 +120,7 @@ const LensImagingRules: React.FC = () => {
   const updateScene = useCallback((nextU: number) => {
     const snap = snapRef.current;
     if (!snap) return;
-    const { objectArrow, imageArrow, caseLabel, rays } = snap;
+    const { objectArrow, realImageArrow, virtualImageArrow, imageLabel, caseLabel, rays } = snap;
 
     const phys = calculateThinLens(nextU, CONFIG.f);
     setData({
@@ -142,25 +144,35 @@ const LensImagingRules: React.FC = () => {
 
     rays.extParallel.plot('');
     rays.extCenter.plot('');
+    realImageArrow.opacity(0);
+    virtualImageArrow.opacity(0);
+    imageLabel.text('');
 
     if (!Number.isFinite(phys.v) || Math.abs(phys.v) > 2000) {
-      imageArrow.opacity(0);
       rays.parallel.plot(`M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L800,${parallelEndY}`);
       rays.center.plot(`M${objX},${objTopY} L800,${centerEndY}`);
       return;
     }
 
-    imageArrow.opacity(1);
-    imageArrow.transform(
+    const isVirtual = phys.v < 0;
+    const imgTopY = CONFIG.centerY - OBJ_H * phys.m;
+    // 实像用实心箭头，虚像用虚线空心箭头，避免两种像在画面上看起来一样
+    const activeArrow = isVirtual ? virtualImageArrow : realImageArrow;
+    activeArrow.opacity(isVirtual ? 1 : 0.7);
+    activeArrow.transform(
       new Matrix().translate(imgX, CONFIG.centerY).scale(Math.abs(phys.m), phys.m, imgX, CONFIG.centerY),
     );
 
-    const imgTopY = CONFIG.centerY - OBJ_H * phys.m;
+    imageLabel
+      .text(isVirtual ? '虚像' : '实像')
+      .attr({ x: imgX, y: isVirtual ? imgTopY - 12 : imgTopY + 20 })
+      .fill(palette.canvasText)
+      .opacity(0.9);
 
     rays.parallel.plot(`M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L${imgX},${imgTopY}`);
     rays.center.plot(`M${objX},${objTopY} L${CONFIG.centerX},${CONFIG.centerY} L${imgX},${imgTopY}`);
 
-    if (phys.v < 0) {
+    if (isVirtual) {
       rays.parallel.plot(`M${objX},${objTopY} L${CONFIG.centerX},${objTopY} L800,${parallelEndY}`);
       rays.center.plot(`M${objX},${objTopY} L800,${centerEndY}`);
       rays.extParallel.plot(`M${CONFIG.centerX},${objTopY} L${imgX},${imgTopY}`);
@@ -203,15 +215,24 @@ const LensImagingRules: React.FC = () => {
         .font({ size: '12px' });
     });
 
-    const createArrow = (color: string) => {
+    const createArrow = (color: string, dashed = false) => {
       const g = s.group();
-      g.line(0, 0, 0, -OBJ_H).stroke({ color, width: 4 });
-      g.polygon(`-5,-${OBJ_H} 5,-${OBJ_H} 0,-${OBJ_H + 15}`).fill(color);
+      if (dashed) {
+        // 虚像：虚线空心箭头，表示那里并没有光线真正会聚（与平面镜演示的画法一致）
+        g.line(0, 0, 0, -OBJ_H).stroke({ color, width: 4, linecap: 'round', dasharray: '7,5' });
+        g.polygon(`-5,-${OBJ_H} 5,-${OBJ_H} 0,-${OBJ_H + 15}`)
+          .fill('none')
+          .stroke({ color, width: 2, dasharray: '4,3' });
+      } else {
+        g.line(0, 0, 0, -OBJ_H).stroke({ color, width: 4 });
+        g.polygon(`-5,-${OBJ_H} 5,-${OBJ_H} 0,-${OBJ_H + 15}`).fill(color);
+      }
       return g;
     };
 
     const objectArrow = createArrow(palette.object);
-    const imageArrow = createArrow(palette.object).opacity(0.7);
+    const realImageArrow = createArrow(palette.object).opacity(0.7);
+    const virtualImageArrow = createArrow(palette.reference, true).opacity(0);
 
     const rayAttr = { color: palette.ray, width: 2 };
     const virtualRayAttr = { color: palette.ray, width: 1, dasharray: '4,4' };
@@ -223,12 +244,25 @@ const LensImagingRules: React.FC = () => {
       extCenter: s.path('').stroke(virtualRayAttr).fill('none'),
     };
 
+    const imageLabel = s.text('')
+      .attr({ 'text-anchor': 'middle' })
+      .fill(palette.object)
+      .font({ size: '12px', weight: 'bold' });
+
     const caseLabel = s.text('')
       .move(12, 12)
       .fill(palette.canvasText)
       .font({ size: '13px' });
 
-    snapRef.current = { s, objectArrow, imageArrow, caseLabel, rays };
+    snapRef.current = {
+      s,
+      objectArrow,
+      realImageArrow,
+      virtualImageArrow,
+      imageLabel,
+      caseLabel,
+      rays,
+    };
     updateScene(CASES[0].u);
   });
 
@@ -369,6 +403,9 @@ const LensImagingRules: React.FC = () => {
             {current.range}：像距 {current.imageRange}，成{current.nature}，对应{current.application}。
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">{current.note}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            画法约定：实像用实心箭头表示（真实光线会聚而成），虚像用虚线空心箭头表示（无光线真正会聚，图中虚线光线为反向延长线）。
+          </p>
         </div>
       </DemoSidebar>
     </DemoPage>

@@ -6,7 +6,7 @@
     xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
     <url>
         <loc>https://learn.letsdoit.today/</loc>
-        <lastmod>2026-11-28T01:41:12.000Z</lastmod>
+        <lastmod>2026-11-30T06:37:32.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -108,26 +108,56 @@
     </url>
     <url>
         <loc>https://learn.letsdoit.today/series-parallel-circuits/</loc>
+        <lastmod>2026-11-30T06:37:32.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/ohm-law/</loc>
+        <lastmod>2026-11-30T06:37:32.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/electric-power/</loc>
+        <lastmod>2026-11-30T06:37:32.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/household-circuit/</loc>
+        <lastmod>2026-11-30T06:37:32.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/electromagnet/</loc>
+        <lastmod>2026-11-30T06:37:32.000Z</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/pressure/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/buoyancy/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/work-energy/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/pulley/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/motion-graph/</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>

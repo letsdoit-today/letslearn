@@ -23,6 +23,11 @@ import OhmLaw from './demos/OhmLaw';
 import ElectricPower from './demos/ElectricPower';
 import HouseholdCircuit from './demos/HouseholdCircuit';
 import Electromagnet from './demos/Electromagnet';
+import Pressure from './demos/Pressure';
+import Buoyancy from './demos/Buoyancy';
+import WorkEnergy from './demos/WorkEnergy';
+import Pulley from './demos/Pulley';
+import MotionGraph from './demos/MotionGraph';
 import Demos from './lib/Meta';
 
 const demoComponents: Record<string, ComponentType> = {
@@ -47,6 +52,11 @@ const demoComponents: Record<string, ComponentType> = {
   'electric-power': ElectricPower,
   'household-circuit': HouseholdCircuit,
   electromagnet: Electromagnet,
+  pressure: Pressure,
+  buoyancy: Buoyancy,
+  'work-energy': WorkEnergy,
+  pulley: Pulley,
+  'motion-graph': MotionGraph,
 };
 
 function App() {
