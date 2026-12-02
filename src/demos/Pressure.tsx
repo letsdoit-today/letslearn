@@ -187,7 +187,7 @@ const Pressure: React.FC = () => {
           opacity: active ? 1 : 0.4,
         });
         bar.rect.stroke({
-          color: active ? palette.statusActive : palette.forceNormal,
+          color: active ? palette.statusActive : palette.motionCurve,
           width: active ? 2 : 1,
         });
         bar.value
@@ -308,7 +308,7 @@ const Pressure: React.FC = () => {
     const bars: BarRefs[] = placements.map((placement, index) => {
       const rect = solidGroup
         .rect(BAR_WIDTH, 0)
-        .attr({ x: BAR_XS[index], y: BAR_BASELINE, fill: palette.forceNormal, rx: 3 });
+        .attr({ x: BAR_XS[index], y: BAR_BASELINE, fill: palette.motionCurve, rx: 3 });
       solidGroup
         .text(PLACEMENT_LABELS[placement])
         .attr({
@@ -608,7 +608,7 @@ const Pressure: React.FC = () => {
               ? [
                   { label: '压力 F', color: palette.forceNormal },
                   { label: '压痕', color: palette.statusActive },
-                  { label: '压强对比', color: palette.forceNormal },
+                  { label: '压强对比', color: palette.motionCurve },
                 ]
               : [
                   { label: '液体', color: palette.water },

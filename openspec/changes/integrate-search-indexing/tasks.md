@@ -21,13 +21,13 @@
 ## 4. 百度通道
 
 - [x] 4.1 新建 `scripts/baidu.js`，token 只从 `process.env.BAIDU_TOKEN` 读取，缺失即跳过并提示，验证方式：未设置该变量时运行，确认日志出现跳过提示且退出码为 0（实测：`- 百度 跳过：BAIDU_TOKEN 未设置，跳过百度通道`，退出码 0）
-- [x] 4.2 实现 `POST https://data.zz.baidu.com/urls?site=learn.letsdoit.today&token=...`（换行分隔纯文本 body，不用文档中的 `http://` 端点），验证方式：`--dry-run` 打印将要提交的 URL 行数与端点 host，确认 host 为 `data.zz.baidu.com` 且协议为 https（实测：`[dry-run] 百度端点: https://data.zz.baidu.com/urls（https://data.zz.baidu.com）`，首批 6 条 / 第二批 3 条）
-- [x] 4.3 实现两批推送与配额自适应：首批「新增 + 首页」必推，读响应 `remain` 与阈值（默认 20）比较后决定是否追加「内容变更页」，验证方式：以伪造响应 `remain=5` 与 `remain=500` 各跑一次，确认前者丢弃第二批并记警告、后者追加（实测：`remain=500` 提交两批；`remain=5` 只提交首批并记「低于阈值 20，已丢弃 2 条内容变更页」）
+- [x] 4.2 实现 `POST` 到百度普通收录端点（换行分隔纯文本 body），优先 `https://data.zz.baidu.com/urls`，证书不覆盖该域名时回退官方文档的 `http://` 端点，验证方式：`--dry-run` 打印端点与批次；实跑确认拿到 JSON 响应。线上首跑暴露真实约束：`https://data.zz.baidu.com` 的证书只签了 `*.baidu.com`，不覆盖两级子域名，Node 直接抛 `ERR_TLS_CERT_ALTNAME_INVALID`（日志仅显示 `fetch failed`）。已改为「先 https、仅在证书类错误时回退 http、并在日志提示 token 明文传输；DNS/连接类错误不回退」，同时错误信息改为携带 `cause` 链（实测：`--dry-run` 输出 `https://data.zz.baidu.com/urls` 与回退端点；实跑 https 失败后自动走 http 并收到百度 JSON；伪造 `ENOTFOUND` 时只请求 https 一次、不回退且 reason 含 `ENOTFOUND`）
+- [x] 4.3 实现两批推送与配额自适应：首批「新增 + 首页」必推，读响应 `remain` 与阈值比较后决定是否追加「内容变更页」，验证方式：以伪造响应 `remain` 各跑一次，确认充足时追加、不足时丢弃并记警告（实测：`remain=500` 提交两批；`remain=5` 只提交首批并记「低于阈值，已丢弃 2 条内容变更页」）。得知配额为 10 条后二次调整：首批按单次上限 10 条截断（超配额会被整体拒绝），阈值 20 下调为 2（原值大于总配额，第二批永远推不出去），第二批再按 `remain` 截断（实测：全量 27 条 → 首批 10 条 + 警告「剩余 17 条交给 sitemap 抓取或次日再推」；`remain=3` 且变更页 3 条 → 第二批发 3 条；`remain=2` 且变更页 3 条 → 截断为 2 条并警告丢弃 1 条；`remain=1` → 低于阈值 2，丢弃第二批）
 - [x] 4.4 实现响应解析与软失败打印：逐条输出 `not_same_site` 与 `not_valid`，`error:401`（token 无效）与 `error:400`（超配额）不重试，验证方式：以错误 token 实跑一次，确认日志明确打印鉴权失败且未进入重试（实测：伪造响应下 `401` / `400` 各只发 1 次请求并打印原因；`not_same_site` / `not_valid` 逐条输出）
 
 ## 5. CLI 与 npm scripts
 
-- [x] 5.1 新建 `scripts/seo-push.js`，支持 `--mode=changed|full|probe`、`--engines=indexnow,baidu`、`--dry-run`，`changed` 模式读 `BEFORE_SHA`/`HEAD_SHA` 环境变量，本地缺省回退 `HEAD~1..HEAD`，验证方式：三种模式各以 `--dry-run` 运行，确认打印的 URL 集合符合 design 决策 2 与 8 的范围差异（实测：`changed` 为首页 + 新增 + 变更共 9 条、`full` 为 27 条、`probe` 仅首页 1 条）
+- [x] 5.1 新建 `scripts/seo-push.js`，支持 `--mode=changed|full|probe`、`--engines=indexnow,baidu`、`--dry-run`，`changed` 模式读 `BEFORE_SHA`/`HEAD_SHA` 环境变量，本地缺省回退 `HEAD~1..HEAD`，验证方式：三种模式各以 `--dry-run` 运行，确认打印的 URL 集合符合 design 决策 2 与 8 的范围差异（实测：`changed` 为首页 + 新增 + 变更共 9 条、`full` 为 27 条、`probe` 仅首页 1 条）。线上首跑发现集合为空时被误报为「✓ 已提交 若干 条」——因 `ok` 判断早于 `skipped`，已改为先判 `skipped` 并在空集合时明确打印「该提交区间未改动 demo 页面或首页…无需推送」，复测输出 `- IndexNow 跳过：没有需要推送的 URL` / `- 百度 跳过：没有需要推送的 URL`
 - [x] 5.2 在 `package.json` 新增 `seo:push` 与 `seo:check`，验证方式：`npm run seo:push -- --dry-run` 与 `npm run seo:check` 均能执行（实测：两者均可执行）
 - [x] 5.3 统一失败降级：引擎失败一律 `::warning::`、退出码保持 0；仅 `seo:check` 与 `--dry-run` 的配置错误非零退出，验证方式：断网或伪造端点使两家全失败，确认退出码为 0 且日志含两条 warning（实测：`--mode=probe` 下 IndexNow 归属轮询失败 + 百度请求失败，输出两条 `::warning::`，退出码 0）
 
@@ -46,7 +46,7 @@
 
 - [x] 8.1 `README.md` 的「How to add a new demo」清单增加一行「运行 `npm run seo:push` 或在合并后确认 CI 推送日志」，验证方式：新增 demo 的步骤顺序中该行位于 sitemap 与 og:image 之后
 - [x] 8.2 `ROADMAP.md` 第 5 节 SEO 硬约束新增一条：IndexNow 归属文件与百度验证文件必须常驻 `public/` 且内容逐字匹配、`seo:check` 必须通过，验证方式：该条与既有六条并列（「以下六条」已同步改为「以下七条」），且第 6 节落地清单同步补勾选项
-- [ ] 8.3 首次部署后从 CI 日志读取百度 `remain` 实测值，据此确认阈值 20 是否合适并记录到 `ROADMAP.md`，验证方式：日志中出现 `remain` 数值与本次推送条数
+- [x] 8.3 首次部署后从 CI 日志读取百度 `remain` 实测值，据此确认阈值是否合适并记录到 `ROADMAP.md`，验证方式：日志中出现 `remain` 数值与本次推送条数（实测：平台侧确认该站点每日配额为 **10 条**。结论是阈值 20 不可用——它大于总配额，第二批永远被丢弃，已下调为 2；同时新增单次上限 10，因为超出剩余配额的请求会被百度整体拒绝（`error:400`），全量 27 条必须截断。已写入 `ROADMAP.md` 与 design 决策 7）
 
 ## Workflow follow-up
 

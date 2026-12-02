@@ -80,10 +80,17 @@ function reportDryRun(engine, result) {
     return;
   }
   console.log(`  [dry-run] 百度端点: ${result.endpoint}（${result.protocol}//${result.host}）`);
+  console.log(`  [dry-run] 该域名证书不覆盖时自动回退: ${result.fallbackEndpoint}`);
   if (result.tokenMissing) console.log('  [dry-run] 注意：BAIDU_TOKEN 未设置，实跑时会跳过该通道');
   for (const batch of result.batches) {
     console.log(`  [dry-run] ${batch.label} ${batch.urls.length} 条`);
     for (const url of batch.urls) console.log(`    - ${url}`);
+  }
+  if (result.deferred?.length) {
+    console.log(
+      `  [dry-run] 超出每日配额、本次不推 ${result.deferred.length} 条（交给 sitemap 抓取或次日再推）:`,
+    );
+    for (const url of result.deferred) console.log(`    - ${url}`);
   }
 }
 
@@ -105,6 +112,11 @@ async function main() {
   console.log(`▶ 推送模式: ${opts.mode}（引擎: ${opts.engines.join(', ')}${opts.dryRun ? '，dry-run' : ''}）`);
   console.log(`  ${plan.summary}`);
   for (const url of plan.indexnowUrls) console.log(`  - ${url}`);
+  if (plan.indexnowUrls.length === 0) {
+    console.log(
+      '  该提交区间未改动 demo 页面或首页（判定依据：src/demos/*.tsx、demos.json 的 SEO 字段、index.html / App.tsx / Dashboard.tsx），无需推送',
+    );
+  }
 
   const results = [];
   if (opts.engines.includes('indexnow')) {
@@ -117,6 +129,7 @@ async function main() {
   let attempted = 0;
   let succeeded = 0;
   for (const { engine, result } of results) {
+    for (const note of result.notes ?? []) console.log(`  · ${engine}: ${note}`);
     for (const detail of result.details ?? []) console.log(`  ${detail}`);
     for (const warning of result.warnings ?? []) warn(`${engine}: ${warning}`);
 
@@ -124,15 +137,14 @@ async function main() {
       reportDryRun(engine, result);
       continue;
     }
+    if (result.skipped) {
+      console.log(`- ${engine} 跳过：${result.reason}`);
+      continue;
+    }
     if (result.ok) {
       attempted += 1;
       succeeded += 1;
-      const count = result.count ?? '若干';
-      console.log(`✓ ${engine}: 已提交 ${count} 条`);
-      continue;
-    }
-    if (result.skipped) {
-      console.log(`- ${engine} 跳过：${result.reason}`);
+      console.log(`✓ ${engine}: 已提交 ${result.count} 条`);
       continue;
     }
     attempted += 1;
