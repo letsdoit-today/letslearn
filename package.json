@@ -11,6 +11,8 @@
     "build:prerender": "tsc && node scripts/gen-sitemap.js && vite build && node scripts/prerender.js",
     "verify:layout": "node scripts/verify-layout.mjs",
     "og:image": "node scripts/gen-og-image.js",
+    "seo:push": "node scripts/seo-push.js",
+    "seo:check": "node scripts/seo-check.js",
     "preview": "vite preview"
   },
   "dependencies": {
