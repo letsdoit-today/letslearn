@@ -138,7 +138,7 @@
     </url>
     <url>
         <loc>https://learn.letsdoit.today/pressure/</loc>
-        <lastmod>2026-12-01T15:49:21.000Z</lastmod>
+        <lastmod>2026-12-02T14:03:49.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -163,6 +163,26 @@
     <url>
         <loc>https://learn.letsdoit.today/motion-graph/</loc>
         <lastmod>2026-12-01T15:49:21.000Z</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/balancing-equations/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/acid-base-ph/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/particle-model/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/metal-activity/</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>

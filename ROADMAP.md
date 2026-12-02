@@ -6,7 +6,7 @@
 
 **站点定位：** 面向小学、初中、高中的交互式理科演示平台。
 **覆盖学科：** 数学 / 物理 / 化学 / 地理 / 生物。
-**当前状态：** 已上线的 26 个 demo 中，物理 22 个、化学 1 个、生物 2 个、数学 1 个；地理仍未开工。
+**当前状态：** 已上线的 30 个 demo 中，物理 22 个、化学 5 个、生物 2 个、数学 1 个；地理仍未开工。
 
 ## 优先级约定
 
@@ -105,6 +105,7 @@
 | `add-mendel-inheritance` | 生物·遗传 P0：孟德尔遗传（一对相对性状） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-quadratic-function-graph` | 数学·函数 P0：二次函数图像与参数（纯滑块参数驱动） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-middle-school-mechanics` | 物理·力学 P0/P1：压强、浮力、功和机械能、滑轮组、机械运动 | 已完成（proposal / 5 specs / design / tasks） | 已完成 |
+| `add-middle-school-chemistry` | 化学 P0/P1：配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型 | 已完成（proposal / 4 specs / design / tasks） | 已完成 |
 
 > `add-photosynthesis-respiration` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-photosynthesis-respiration/`，主规格落在 `openspec/specs/photosynthesis-respiration/spec.md`；它把生物学科从「遗传」推进到「代谢」，以昼夜光照循环 + 光合/呼吸速率曲线讲清「净速率 = 光合 − 呼吸」与光补偿点。
 > `add-mendel-inheritance` 已实施，主规格落在 `openspec/specs/mendel-inheritance/spec.md`（归档后生效）；它是生物学科的首个条目，同时验证了 `category: "biology"` 的归类链路与侧栏「生物」分组可用。
@@ -113,6 +114,7 @@
 > `add-quadratic-function-graph` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-quadratic-function-graph/`，主规格落在 `openspec/specs/quadratic-function-graph/spec.md`；它是数学学科的首个条目，同时验证了 `category: "math"` 的归类链路与侧栏「数学」分组可用。
 > `add-middle-school-electricity` 的 5 个演示（串并联电路、欧姆定律、电功率、家庭电路、电磁铁）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与 94 项端到端断言，已归档至 `openspec/changes/archive/2026-11-30-add-middle-school-electricity/`，主规格落在 `openspec/specs/` 下对应的 5 个目录；它把初中电学整段补齐，物理 demo 数由 12 增至 17。
 > `add-middle-school-mechanics` 的 5 个演示（压强、浮力、功和机械能、滑轮组、机械运动与速度图像）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与 131 项端到端断言，主规格将落在 `openspec/specs/` 下对应的 5 个目录；它把初中力学整段补齐，物理 demo 数由 17 增至 22。
+> `add-middle-school-chemistry` 的 4 个演示（配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与端到端断言，已归档至 `openspec/changes/archive/2026-12-02-add-middle-school-chemistry/`，主规格落在 `openspec/specs/` 下对应的 4 个目录；它把初中化学由 1 个补到 5 个。
 > `optimize-friction-inclined-plane` 的 12 项任务已全部完成（倾角与质量滑块、临界斜面幽灵板、四态状态机、初速度上滑、6 项 KPI、考点速查区），并已归档至 `openspec/changes/archive/2026-11-30-optimize-friction-inclined-plane/`，主规格落在 `openspec/specs/friction-inclined-plane/spec.md`（归档前已与 delta 逐字一致，无需再同步）。
 
 ---
@@ -123,7 +125,7 @@
 | --- | --- | --- | --- | --- |
 | 数学 | 0 | 1 | 0 | **1** |
 | 物理 | 1 | 20 | 5 | **22** |
-| 化学 | 0 | 1 | 0 | **1** |
+| 化学 | 0 | 5 | 0 | **5** |
 | 地理 | 0 | 0 | 0 | **0** |
 | 生物 | 0 | 2 | 0 | **2** |
 
@@ -245,17 +247,17 @@
 | 小学 | 分数与小数的意义、周长与面积、因数与倍数 | 中（数形结合，静态图即可解释） |
 | 高中 | 空间向量与立体几何 | 中高 |
 
-### 3.2 化学（1 个 demo）
+### 3.2 化学（5 个 demo）
 
 `[x]` 已完成　`[ ]` 未开始　「进行中」表示已有 change 但尚未实施
 
 | 状态 | 条目 | 学段 | 优先级 | 备注 |
 | --- | --- | --- | --- | --- |
 | [x] | 溶解度曲线与饱和溶液（含降温结晶） | 初中 | P0 | `solubility-curve`，change `add-solubility-curve` 已实施 |
-| [ ] | 化学方程式配平与质量守恒 | 初中 | P1 | `balancing-equations`，天平 + 微粒计数，交互收益高；见第 0 节 |
-| [ ] | 酸碱中和与 pH 曲线 | 初中 | P1 | `acid-base-ph`，滴定曲线，可复用曲线式骨架；见第 0 节 |
-| [ ] | 分子原子模型与化学变化的微观本质 | 初中 | P1 | `particle-model`，交互价值最高，但无定量曲线，骨架需另设计；见第 0 节 |
-| [ ] | 金属活动性顺序 | 初中 | P1 | `metal-activity`，置换反应序列，实现成本低；见第 0 节 |
+| [x] | 化学方程式配平与质量守恒 | 初中 | P1 | `balancing-equations`，天平 + 微粒计数，change `add-middle-school-chemistry` 已实施 |
+| [x] | 酸碱中和与 pH 曲线 | 初中 | P1 | `acid-base-ph`，滴定曲线，复用曲线式骨架；同上 |
+| [x] | 分子原子模型与化学变化的微观本质 | 初中 | P1 | `particle-model`，前后对照 + 原子守恒；同上 |
+| [x] | 金属活动性顺序 | 初中 | P1 | `metal-activity`，置换反应序列；同上 |
 | [ ] | 物态变化与混合物分离 | 初中 | P1 | 「物态变化」已拆出至 2.5 热学（`state-change`），「混合物分离」保留在此；归属规则见 3.5 |
 | [ ] | 元素周期律 | 高中 | P2 | — |
 | [ ] | 化学平衡移动（勒夏特列原理） | 高中 | P2 | — |

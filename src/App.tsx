@@ -28,6 +28,10 @@ import Buoyancy from './demos/Buoyancy';
 import WorkEnergy from './demos/WorkEnergy';
 import Pulley from './demos/Pulley';
 import MotionGraph from './demos/MotionGraph';
+import BalancingEquations from './demos/BalancingEquations';
+import AcidBasePh from './demos/AcidBasePh';
+import MetalActivity from './demos/MetalActivity';
+import ParticleModel from './demos/ParticleModel';
 import Demos from './lib/Meta';
 
 const demoComponents: Record<string, ComponentType> = {
@@ -57,6 +61,10 @@ const demoComponents: Record<string, ComponentType> = {
   'work-energy': WorkEnergy,
   pulley: Pulley,
   'motion-graph': MotionGraph,
+  'balancing-equations': BalancingEquations,
+  'acid-base-ph': AcidBasePh,
+  'metal-activity': MetalActivity,
+  'particle-model': ParticleModel,
 };
 
 function App() {

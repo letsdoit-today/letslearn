@@ -68,6 +68,16 @@ export const palette = {
   solution: '#14b8a6', // teal-500 溶液填充
   crystal: '#f472b6', // pink-400 晶体 / 未溶解固体
   curve: '#1e293b', // slate-800 溶解度曲线
+  chemAtom: '#0ea5e9', // sky-500 原子（默认元素）
+  chemAtomAlt: '#f59e0b', // amber-500 第二种元素的原子
+  chemMolecule: '#0f766e', // teal-700 分子键连线与轮廓
+  chemReactant: '#2563eb', // blue-600 反应物侧标注
+  chemProduct: '#16a34a', // green-600 生成物侧标注
+  phAcid: '#dc2626', // red-600 酸性色带与溶液
+  phNeutral: '#7c3aed', // violet-600 中性色带
+  phAlkali: '#2563eb', // blue-600 碱性色带与溶液
+  metalActive: '#16a34a', // green-600 活动性强的金属
+  metalInactive: '#94a3b8', // slate-400 活动性弱的金属
 
   // 数学（颜色即语义，全站统一）
   mathCurve: '#1e293b', // slate-800 当前曲线 y = ax² + bx + c
