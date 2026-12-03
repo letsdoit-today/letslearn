@@ -13,10 +13,14 @@ const BASE_URL = `http://localhost:${PORT}`;
 const TOLERANCE = 8;
 
 const VIEWPORTS = [
+  { name: '390x844', width: 390, height: 844 },
+  { name: '768x1024', width: 768, height: 1024 },
   { name: '1024x768', width: 1024, height: 768 },
   { name: '1366x768', width: 1366, height: 768 },
   { name: '1920x1080', width: 1920, height: 1080 },
 ];
+
+const FOLDED_NAV_MIN_WIDTH = 1280;
 
 const OVERLAY_AREA_LIMIT = 0.25;
 
@@ -122,6 +126,23 @@ async function measure(page) {
   });
 }
 
+async function measureFirstScreen(page) {
+  return page.evaluate(() => {
+    const canvas = document.querySelector('[data-demo-canvas]');
+    if (!canvas) return null;
+    const r = canvas.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+    return {
+      top: r.top,
+      bottom: r.bottom,
+      height: r.height,
+      fullyVisible: r.top >= -1 && r.bottom <= vh + 1,
+      visibleRatio: r.height > 0 ? visible / r.height : 0,
+    };
+  });
+}
+
 async function scrollToWorkspace(page) {
   await page.evaluate(() => {
     const workspace = document.querySelector('[data-demo-workspace]');
@@ -145,9 +166,23 @@ async function checkRoute(page, route, viewport, { foldedNav }) {
     }
   }
 
+  const label = `${route} @ ${viewport.name}${foldedNav ? ' (折叠导航)' : ''}`;
+
+  const firstScreen = await measureFirstScreen(page);
+  if (firstScreen) {
+    console.log(
+      `   ${label}: 首屏可达性 画布顶边距视口顶部 ${Math.round(firstScreen.top)}px, ${
+        firstScreen.fullyVisible
+          ? '完整进入首屏'
+          : `未完整进入首屏（可见 ${(firstScreen.visibleRatio * 100).toFixed(0)}%）`
+      }`,
+    );
+  } else {
+    console.log(`   ${label}: 首屏可达性 未找到画布元素`);
+  }
+
   await scrollToWorkspace(page);
   const m = await measure(page);
-  const label = `${route} @ ${viewport.name}${foldedNav ? ' (折叠导航)' : ''}`;
 
   const vh = m.viewportHeight;
   const rowLayout = viewport.width >= 1280;
@@ -281,7 +316,7 @@ async function main() {
       }
     }
 
-    for (const viewport of VIEWPORTS) {
+    for (const viewport of VIEWPORTS.filter((item) => item.width >= FOLDED_NAV_MIN_WIDTH)) {
       for (const route of routes) {
         failures.push(...(await runCheck(route, viewport, true)));
       }

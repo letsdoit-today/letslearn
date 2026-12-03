@@ -106,6 +106,7 @@
 | `add-quadratic-function-graph` | 数学·函数 P0：二次函数图像与参数（纯滑块参数驱动） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-middle-school-mechanics` | 物理·力学 P0/P1：压强、浮力、功和机械能、滑轮组、机械运动 | 已完成（proposal / 5 specs / design / tasks） | 已完成 |
 | `add-middle-school-chemistry` | 化学 P0/P1：配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型 | 已完成（proposal / 4 specs / design / tasks） | 已完成 |
+| `fix-demo-engagement-blockers` | 参与度专项：`air-water-refraction` 参数同步与全反射闭环、`friction-inclined-plane` 默认态、两页元数据、布局验证视口与首屏可达性 | 已完成（proposal / 3 specs / design / 19 项 tasks） | 已完成并归档（剩余项见第 7 节） |
 
 > `add-photosynthesis-respiration` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-photosynthesis-respiration/`，主规格落在 `openspec/specs/photosynthesis-respiration/spec.md`；它把生物学科从「遗传」推进到「代谢」，以昼夜光照循环 + 光合/呼吸速率曲线讲清「净速率 = 光合 − 呼吸」与光补偿点。
 > `add-mendel-inheritance` 已实施，主规格落在 `openspec/specs/mendel-inheritance/spec.md`（归档后生效）；它是生物学科的首个条目，同时验证了 `category: "biology"` 的归类链路与侧栏「生物」分组可用。
@@ -116,6 +117,7 @@
 > `add-middle-school-mechanics` 的 5 个演示（压强、浮力、功和机械能、滑轮组、机械运动与速度图像）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与 131 项端到端断言，主规格将落在 `openspec/specs/` 下对应的 5 个目录；它把初中力学整段补齐，物理 demo 数由 17 增至 22。
 > `add-middle-school-chemistry` 的 4 个演示（配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与端到端断言，已归档至 `openspec/changes/archive/2026-12-02-add-middle-school-chemistry/`，主规格落在 `openspec/specs/` 下对应的 4 个目录；它把初中化学由 1 个补到 5 个。
 > `optimize-friction-inclined-plane` 的 12 项任务已全部完成（倾角与质量滑块、临界斜面幽灵板、四态状态机、初速度上滑、6 项 KPI、考点速查区），并已归档至 `openspec/changes/archive/2026-11-30-optimize-friction-inclined-plane/`，主规格落在 `openspec/specs/friction-inclined-plane/spec.md`（归档前已与 delta 逐字一致，无需再同步）。
+> `fix-demo-engagement-blockers` 的 19 项任务已全部完成：物理层新增临界角与全反射判定，`air-water-refraction` 改用 ref 快照驱动重绘（修掉折射率闭包陈旧）、补齐全反射呈现与 5 项 KPI，`friction-inclined-plane` 默认倾角改为 24°，两页补齐 `title` 与关键词，布局验证脚本扩到 5 档视口并新增首屏可达性报告项。已归档至 `openspec/changes/archive/2026-12-03-fix-demo-engagement-blockers/`，主规格落在新建的 `openspec/specs/air-water-refraction/spec.md`，并向 `openspec/specs/friction-inclined-plane/spec.md` 与 `openspec/specs/demo-workspace-layout/spec.md` 合并了增量（`openspec validate --specs --strict` 29 项全通过）。该 change 未覆盖的参与度议题（首屏折叠、埋点、内链、其余页元数据）统一记入第 7 节。
 
 ---
 
@@ -414,4 +416,47 @@
 - [ ] 运行 `npm run seo:check` 确认 IndexNow 归属文件、百度验证文件与推送集合仍与 sitemap 一致
 - [ ] 合并后在 CI 日志确认 `Push to search engines` 步骤已推送该 slug（百度通道需仓库已配置 `BAIDU_TOKEN`）
 - [ ] 核对 SEO 硬约束（第 5 节第 7 条）：canonical 带尾斜杠、`og:image` 可访问、品牌名统一、robots.txt 无新增禁用项
+- [ ] 核对交互闭环：拖动 / 键盘调整任一参数时画布与 KPI 必须逐格同步重绘（重绘回调不得依赖会被闭包锁死的 state 值，改用 ref 快照承载参数）
 - [ ] 回到本文件勾选对应条目，补上 slug，并更新第 1 节的学科 × 学段计数
+
+---
+
+## 7. 演示参与度（engagement）专项
+
+本节记录 GA4 engagement 数据的判读结论、已落地的改动，以及 change `fix-demo-engagement-blockers` 未覆盖、仍需单独排期的剩余项。
+
+### 7.1 数据基线
+
+GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪声极大（会话数不足 100 时，单条会话就能让读数跳动 1 个百分点以上），因此只把明显偏离的页面当作线索，不当作结论。
+
+| 路由 | 读数 | 判读 |
+| --- | --- | --- |
+| `convex-lens` | 高（对照） | 拖动光源 / 光屏后画布即时响应，现象与预期一致，交互闭环完整 |
+| `air-water-refraction` | 偏低 | 折射率滑块改了画布不响应（闭包陈旧），且调到临界条件后画布没有任何「全反射」反馈 |
+| `friction-inclined-plane` | 偏低 | 默认倾角 0°，首屏 KPI 全是 0，页面看起来像「还没加载完」 |
+
+### 7.2 已落地（change `fix-demo-engagement-blockers`）
+
+1. 物理层补齐全反射判定：`snellFresnel` 返回 `criticalAngle` 与 `isTIR`，全反射时 `R = 1 / T = 0`（[refraction.ts](src/lib/physics/refraction.ts)）。
+2. `air-water-refraction` 改为 ref 快照驱动重绘，滑块先写 ref 再重绘，修掉折射率闭包陈旧（[AirWaterRefraction.tsx](src/demos/AirWaterRefraction.tsx)）。
+3. 全反射的视觉闭环：隐藏折射光与折射角标注、画布内给出「全反射：无折射光」提示、KPI 增到 5 项并常驻临界角读数。
+4. 能量分配改由亮度编码：三条光线线宽统一为 4px，反射光与折射光的不透明度分别取 `0.25 + 0.75 * R` 与 `0.25 + 0.75 * T`，修掉原 `2 + 8 * R` / `2 + 8 * T` 让折射光比入射光粗 2.4 倍、且全反射时反射光比入射光粗 2.5 倍的问题。
+5. `friction-inclined-plane` 默认倾角改为 24°（低于 μ=0.5 对应的 26.6°），首屏即处于自洽的静止态：Gx = f = 39.9 N、`f / f_max = 89%`。
+6. 两页补齐 `title` 与关键词（9 / 10 条，均高于全站均值 8.87），预渲染标题与 `og:title` 同步。
+7. 布局验证脚本扩到 5 档视口（含 390×844 与 768×1024），并新增「未滚动时的画布首屏可达性」报告项（只报告、不影响退出码）。
+
+### 7.3 剩余项（按优先级）
+
+| 优先级 | 议题 | 现状与依据 | 建议做法 | 建议 change |
+| --- | --- | --- | --- | --- |
+| P0 | 首屏折叠 | 新增的首屏可达性报告项显示：1366×768 下多数路由画布顶边落在 440–740px，`solubility-curve` 仅可见 8%，`air-water-refraction` / `friction-inclined-plane` 可见 72% / 67%；390×844 下两页仅可见 70% / 56% | 压缩页头（面包屑 + 标题 + 描述）或把原理区整体下沉到画布之后；目标是桌面 1366×768 下画布完整进入首屏 | `optimize-first-screen` |
+| P1 | 全站元数据补齐 | 30 条里 24 条仍无 `title`；14 条关键词少于均值 8.87（最低 5 条） | 按 `convex-lens` 的「动画演示（可拖动）」句式逐条补 `title`，关键词补到 9–10 条 | 并入下一个 demo change |
+| P1 | 页面内链与推荐位 | 目前页面之间没有出口，`convex-lens` 的高参与度无法导流 | demo 页底部加「相关演示」区块（同 topic 优先：折射 ↔ 透镜 ↔ 平面镜；斜面 ↔ 滑轮 ↔ 功和机械能） | `add-related-demos` |
+| P2 | 交互埋点 | 现有 engagement 只能区分「停留」与「跳出」，无法区分「看一眼就走」与「真的玩过」 | GA4 自定义事件：`slider_change`、`play_click`、`tir_reached`（全反射被触发）；同时约定会话数 ≥ 100 才进入排序判读 | `add-engagement-events` |
+| P2 | 移动端 KPI 高度 | 390×844 下 `friction-inclined-plane` KPI 条 199px、`air-water-refraction` 171px，约占屏高 24% / 20%，与画布争抢首屏 | KPI 在窄屏改为两行横向滚动，或只保留 3 项核心读数 | 并入 `optimize-first-screen` |
+| P2 | 重绘范式回归 | 全站 30 个演示的重绘范式已普查完毕，仅 `air-water-refraction` 存在混合写法导致的闭包陈旧，其余均为单一范式 | 保留第 6 节新增的「交互闭环」检查项，新增 demo 时逐条核对 | 流程项，不单开 change |
+
+### 7.4 判读纪律
+
+- engagement 只作线索：先用「交互闭环是否完整」与「首屏是否看到画布」这两条可验证的机制解释读数差异，再决定是否改动页面；不要为提升读数去堆砌文案。
+- 任何改动的验收都以脚本为准：`npm run verify:layout` 的首屏可达性行、`npm run build`、`npm run seo:check`、`npm run build:prerender` 四项全绿才算完成。

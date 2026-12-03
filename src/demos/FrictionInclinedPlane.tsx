@@ -39,6 +39,7 @@ const CONFIG = {
   muDefault: 0.5,
   muMin: 0,
   muMax: 1,
+  thetaDefault: 24,
 };
 
 type Phase = 'static' | 'critical' | 'sliding' | 'rising';
@@ -102,7 +103,7 @@ const FrictionInclinedPlane: React.FC = () => {
   const svgRef = useRef<SVGSVGElement>(null);
   const requestRef = useRef<number | null>(null);
 
-  const [theta, setTheta] = useState(0);
+  const [theta, setTheta] = useState(CONFIG.thetaDefault);
   const [mass, setMass] = useState(CONFIG.massDefault);
   const [mu, setMu] = useState(CONFIG.muDefault);
   const [phase, setPhase] = useState<Phase>('static');
@@ -114,14 +115,14 @@ const FrictionInclinedPlane: React.FC = () => {
       mass: CONFIG.massDefault,
       g: CONFIG.g,
       mu: CONFIG.muDefault,
-      angleRad: 0,
+      angleRad: (CONFIG.thetaDefault * Math.PI) / 180,
       isSliding: false,
     }),
   );
 
   const stateRef = useRef<SimState>({
-    theta: 0,
-    thetaRad: 0,
+    theta: CONFIG.thetaDefault,
+    thetaRad: (CONFIG.thetaDefault * Math.PI) / 180,
     mass: CONFIG.massDefault,
     mu: CONFIG.muDefault,
     phase: 'static',
@@ -461,8 +462,8 @@ const FrictionInclinedPlane: React.FC = () => {
     requestRef.current = null;
 
     stateRef.current = {
-      theta: 0,
-      thetaRad: 0,
+      theta: CONFIG.thetaDefault,
+      thetaRad: (CONFIG.thetaDefault * Math.PI) / 180,
       mass: CONFIG.massDefault,
       mu: CONFIG.muDefault,
       phase: 'static',

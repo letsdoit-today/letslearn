@@ -38,9 +38,18 @@ const AirWaterRefraction: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [n1, setN1] = useState(CONFIG.N1);
   const [n2, setN2] = useState(CONFIG.N2);
-  const [data, setData] = useState({
+  const [data, setData] = useState<{
+    thetaI: number;
+    thetaT: number | null;
+    criticalAngle: number | null;
+    isTIR: boolean;
+    R: number;
+    T: number;
+  }>({
     thetaI: 45,
-    thetaT: 0,
+    thetaT: null,
+    criticalAngle: null,
+    isTIR: false,
     R: 0,
     T: 0
   });
@@ -51,11 +60,14 @@ const AirWaterRefraction: React.FC = () => {
     animationSpeed: 0.25
   });
 
+  const paramsRef = useRef({ n1: CONFIG.N1, n2: CONFIG.N2 });
+
   const snapRef = useRef<{
     s: Svg;
     rays: { i: Path; r: Path; t: Path };
     arcs: { i: Path; r: Path; t: Path };
     angleTexts: { i: Text; r: Text; t: Text };
+    tirLabel: Text;
   } | null>(null);
 
   const requestRef = useRef<number>();
@@ -66,18 +78,21 @@ const AirWaterRefraction: React.FC = () => {
 
   const updateScene = useCallback((angle: number) => {
     if (!snapRef.current) return;
-    const { rays, arcs, angleTexts } = snapRef.current;
+    const { rays, arcs, angleTexts, tirLabel } = snapRef.current;
+    const { n1, n2 } = paramsRef.current;
 
     const cx = CONFIG.CENTER_X;
     const cy = CONFIG.CENTER_Y;
     const L = CONFIG.RAY_LENGTH;
 
     const thetai = toRad(angle);
-    const { thetaT: thetat, R, T } = snellFresnel(n1, n2, thetai);
+    const { thetaT: thetat, R, T, criticalAngle, isTIR } = snellFresnel(n1, n2, thetai);
 
     setData({
       thetaI: angle,
-      thetaT: toDeg(thetat),
+      thetaT: isTIR ? null : toDeg(thetat),
+      criticalAngle: criticalAngle === null ? null : toDeg(criticalAngle),
+      isTIR,
       R,
       T
     });
@@ -92,14 +107,20 @@ const AirWaterRefraction: React.FC = () => {
 
     rays.i.plot(`M${ix0},${iy0} L${cx},${cy}`);
     rays.r.plot(`M${cx},${cy} L${irx},${iry}`);
-    
-    rays.i.attr({ "stroke-width": 2 + 8 * (R + T)});
-    rays.r.attr({ "stroke-width": 2 + 8 * R, "stroke-opacity": 0.6 + 0.4 * R });
-    rays.t.plot(`M${cx},${cy} L${tx},${ty}`);
-    if(T > 0.01){
-      rays.t.attr({ "stroke-width": 2 + 8 * T, "stroke-opacity": 0.6 + 0.4 * T });
-    } else {
+
+    rays.i.attr({ "stroke-width": 4, "stroke-opacity": 1 });
+    rays.r.attr({ "stroke-width": 4, "stroke-opacity": 0.25 + 0.75 * R });
+
+    if (isTIR) {
+      rays.t.plot("");
       rays.t.attr({ "stroke-width": 0, "stroke-opacity": 0 });
+      arcs.t.plot("");
+      angleTexts.t.text("");
+      tirLabel.attr({ x: cx + 40, y: cy + 60 }).opacity(1);
+    } else {
+      rays.t.plot(`M${cx},${cy} L${tx},${ty}`);
+      rays.t.attr({ "stroke-width": 4, "stroke-opacity": 0.25 + 0.75 * T });
+      tirLabel.opacity(0);
     }
 
     // Arcs
@@ -113,9 +134,11 @@ const AirWaterRefraction: React.FC = () => {
     const erX = cx + r * Math.sin(thetai), erY = cy - r * Math.cos(thetai);
     arcs.r.plot(arcPath(r, srX, srY, erX, erY, 1));
 
-    const stX = cx, stY = cy + r;
-    const etX = cx + r * Math.sin(thetat), etY = cy + r * Math.cos(thetat);
-    arcs.t.plot(arcPath(r, stX, stY, etX, etY, 0));
+    if (!isTIR) {
+      const stX = cx, stY = cy + r;
+      const etX = cx + r * Math.sin(thetat), etY = cy + r * Math.cos(thetat);
+      arcs.t.plot(arcPath(r, stX, stY, etX, etY, 0));
+    }
 
     // Text
     const liX = cx - (r + 18) * Math.sin(thetai / 2);
@@ -126,11 +149,13 @@ const AirWaterRefraction: React.FC = () => {
     const lrY = cy - (r + 18) * Math.cos(thetai / 2);
     angleTexts.r.text(`θʳ ${angle.toFixed(1)}°`).attr({ x: lrX, y: lrY });
 
-    const ltX = cx + (r + 18) * Math.sin(thetat / 2);
-    const ltY = cy + (r + 18) * Math.cos(thetat / 2);
-    angleTexts.t.text(`θᵗ ${toDeg(thetat).toFixed(1)}°`).attr({ x: ltX, y: ltY });
+    if (!isTIR) {
+      const ltX = cx + (r + 18) * Math.sin(thetat / 2);
+      const ltY = cy + (r + 18) * Math.cos(thetat / 2);
+      angleTexts.t.text(`θᵗ ${toDeg(thetat).toFixed(1)}°`).attr({ x: ltX, y: ltY });
+    }
 
-  }, [n1, n2]);
+  }, []);
 
   const animate = useCallback(() => {
     if (!stateRef.current.isPlaying) return;
@@ -197,7 +222,13 @@ const AirWaterRefraction: React.FC = () => {
       t: s.text("").fill(palette.canvasText).font({ size: "12px", anchor: "middle" })
     };
 
-    snapRef.current = { s, rays, arcs, angleTexts };
+    const tirLabel = s
+      .text("全反射：无折射光")
+      .fill(palette.ray)
+      .font({ size: "16px", weight: "bold" })
+      .opacity(0);
+
+    snapRef.current = { s, rays, arcs, angleTexts, tirLabel };
     updateScene(45);
   });
 
@@ -218,14 +249,26 @@ const AirWaterRefraction: React.FC = () => {
   const handleReset = () => {
     stateRef.current.isPlaying = false;
     stateRef.current.angleDeg = 45;
+    paramsRef.current.n1 = CONFIG.N1;
+    paramsRef.current.n2 = CONFIG.N2;
     setIsPlaying(false);
     setAngleDeg(45);
+    setN1(CONFIG.N1);
+    setN2(CONFIG.N2);
     updateScene(45);
   };
 
   const kpiItems: KpiItem[] = [
     { label: '入射角 θᵢ', value: `${data.thetaI.toFixed(1)}°` },
-    { label: '折射角 θᵗ', value: `${data.thetaT.toFixed(1)}°` },
+    {
+      label: '折射角 θᵗ',
+      value: data.isTIR ? '—' : `${(data.thetaT ?? 0).toFixed(1)}°`,
+      hint: data.isTIR ? '全反射' : undefined
+    },
+    {
+      label: '临界角 θc',
+      value: data.criticalAngle === null ? '不发生' : `${data.criticalAngle.toFixed(1)}°`
+    },
     { label: '反射比 R', value: data.R.toFixed(3), color: palette.ray },
     { label: '透射比 T', value: data.T.toFixed(3), color: palette.ray },
   ];
@@ -246,7 +289,7 @@ const AirWaterRefraction: React.FC = () => {
           </PrincipleCard>
           <PrincipleCard title="菲涅尔公式">
             描述光在界面上的反射和透射比例，计算反射率R和透射率T。
-            当入射角接近90°时，反射率趋近于1，发生全反射现象。
+            当光由光密介质射向光疏介质、且入射角大于临界角θc = arcsin(n₂/n₁)时，折射光消失，全部能量被反射，即全反射。
           </PrincipleCard>
         </>
       }
@@ -286,8 +329,9 @@ const AirWaterRefraction: React.FC = () => {
             onValueChange={(v) => {
               stateRef.current.isPlaying = false;
               setIsPlaying(false);
+              paramsRef.current.n1 = v;
               setN1(v);
-              updateScene(angleDeg);
+              updateScene(stateRef.current.angleDeg);
             }}
             formatValue={(v) => v.toFixed(2)}
           />
@@ -298,8 +342,9 @@ const AirWaterRefraction: React.FC = () => {
             onValueChange={(v) => {
               stateRef.current.isPlaying = false;
               setIsPlaying(false);
+              paramsRef.current.n2 = v;
               setN2(v);
-              updateScene(angleDeg);
+              updateScene(stateRef.current.angleDeg);
             }}
             formatValue={(v) => v.toFixed(2)}
           />

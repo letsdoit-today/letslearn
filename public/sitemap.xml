@@ -6,7 +6,7 @@
     xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
     <url>
         <loc>https://learn.letsdoit.today/</loc>
-        <lastmod>2026-12-01T15:49:21.000Z</lastmod>
+        <lastmod>2026-12-02T16:01:21.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -168,21 +168,25 @@
     </url>
     <url>
         <loc>https://learn.letsdoit.today/balancing-equations/</loc>
+        <lastmod>2026-12-02T16:01:21.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/acid-base-ph/</loc>
+        <lastmod>2026-12-02T16:01:21.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/particle-model/</loc>
+        <lastmod>2026-12-02T16:01:21.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/metal-activity/</loc>
+        <lastmod>2026-12-02T16:01:21.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
