@@ -4,9 +4,9 @@ import { SITE_URL } from './demo-sources.js';
 // 不覆盖两级子域名，https 必然 ERR_TLS_CERT_ALTNAME_INVALID。因此先试 https，
 // 证书不覆盖时自动回退到官方文档的 http 端点，并在日志里明确提示凭证将明文传输。
 const ENDPOINTS = ['https://data.zz.baidu.com/urls', 'http://data.zz.baidu.com/urls'];
-// 实测该站点每日配额为 10 条：单次请求超过剩余配额会被整体拒绝（error:400），
-// 所以每次最多送 10 条，全量模式也只能分多天完成，剩下的交给 sitemap 自然抓取。
-const DEFAULT_MAX_URLS = 10;
+// 实测该站点每日配额为 5 条：单次请求超过剩余配额会被整体拒绝（error:400），
+// 所以每次最多送 5 条，全量模式也只能分多天完成，剩下的交给 sitemap 自然抓取。
+const DEFAULT_MAX_URLS = 5;
 // 首批之后剩余配额低于该值就不再尝试第二批，留一点余量给当天可能发生的增量部署
 const DEFAULT_THRESHOLD = 2;
 
