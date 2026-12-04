@@ -107,6 +107,7 @@
 | `add-middle-school-mechanics` | 物理·力学 P0/P1：压强、浮力、功和机械能、滑轮组、机械运动 | 已完成（proposal / 5 specs / design / tasks） | 已完成 |
 | `add-middle-school-chemistry` | 化学 P0/P1：配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型 | 已完成（proposal / 4 specs / design / tasks） | 已完成 |
 | `fix-demo-engagement-blockers` | 参与度专项：`air-water-refraction` 参数同步与全反射闭环、`friction-inclined-plane` 默认态、两页元数据、布局验证视口与首屏可达性 | 已完成（proposal / 3 specs / design / 19 项 tasks） | 已完成并归档（剩余项见第 7 节） |
+| `grow-search-acquisition` | 搜索侧内容与内链：30 页正文 + FAQ 结构化数据、章节 hub 页、相关演示与三段面包屑、构建链路与校验扩展 | 已完成（proposal / 4 specs / design / 30 项 tasks） | 已完成（待补 GSC 验证文件） |
 
 > `add-photosynthesis-respiration` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-photosynthesis-respiration/`，主规格落在 `openspec/specs/photosynthesis-respiration/spec.md`；它把生物学科从「遗传」推进到「代谢」，以昼夜光照循环 + 光合/呼吸速率曲线讲清「净速率 = 光合 − 呼吸」与光补偿点。
 > `add-mendel-inheritance` 已实施，主规格落在 `openspec/specs/mendel-inheritance/spec.md`（归档后生效）；它是生物学科的首个条目，同时验证了 `category: "biology"` 的归类链路与侧栏「生物」分组可用。
@@ -411,7 +412,9 @@
 - [ ] 在 `src/lib/demos.json` 追加元数据（slug / name / category / path / description / keywords），`category` 需取对应学科
 - [ ] 在 `src/lib/demoIcons.tsx` 增加 slug 的图标映射
 - [ ] 在 `src/App.tsx` 的 `demoComponents` 注册组件
-- [ ] 运行 `npm run sitemap` 重新生成站点地图（`npm run sitemap:check` 校验同步）
+- [ ] 在 `src/lib/content/<slug>.ts` 写正文并在 `src/lib/content/index.ts` 注册：中文字符数 800–1500、主关键词密度 ≤5/千字、FAQ ≥3 条（`npm run seo:check` 会逐条断言）
+- [ ] 确认该 slug 的 `topic` 已在 `src/lib/topics.json` 中登记：成员数 ≥3 的 topic 会自动产出 `/topic/<slug>/` hub 页并反向挂到本页内链，无需手工加路由
+- [ ] 运行 `npm run sitemap` 重新生成站点地图（`npm run sitemap:check` 校验同步，hub 路由一并派生）
 - [ ] 运行 `npm run og:image` 生成该页分享图（`og:image` 会自动覆盖新 slug，缺图会报错）
 - [ ] 运行 `npm run seo:check` 确认 IndexNow 归属文件、百度验证文件与推送集合仍与 sitemap 一致
 - [ ] 合并后在 CI 日志确认 `Push to search engines` 步骤已推送该 slug（百度通道需仓库已配置 `BAIDU_TOKEN`）
@@ -435,6 +438,8 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 | `air-water-refraction` | 偏低 | 折射率滑块改了画布不响应（闭包陈旧），且调到临界条件后画布没有任何「全反射」反馈 |
 | `friction-inclined-plane` | 偏低 | 默认倾角 0°，首屏 KPI 全是 0，页面看起来像「还没加载完」 |
 
+> 内链已落地后，单页读数不再只由页面自身解释：页面底部的「相关演示」与三段面包屑提供了稳定出口，`convex-lens` 这类高参与页可以把流量导向同 topic 的折射 / 平面镜页，hub 页也会把成员页聚成一组。因此后续再读 engagement 时，须先区分「页面本身留不住人」与「页面之间导不出去」两种情况，再决定改哪一处。
+
 ### 7.2 已落地（change `fix-demo-engagement-blockers`）
 
 1. 物理层补齐全反射判定：`snellFresnel` 返回 `criticalAngle` 与 `isTIR`，全反射时 `R = 1 / T = 0`（[refraction.ts](src/lib/physics/refraction.ts)）。
@@ -444,6 +449,9 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 5. `friction-inclined-plane` 默认倾角改为 24°（低于 μ=0.5 对应的 26.6°），首屏即处于自洽的静止态：Gx = f = 39.9 N、`f / f_max = 89%`。
 6. 两页补齐 `title` 与关键词（9 / 10 条，均高于全站均值 8.87），预渲染标题与 `og:title` 同步。
 7. 布局验证脚本扩到 5 档视口（含 390×844 与 768×1024），并新增「未滚动时的画布首屏可达性」报告项（只报告、不影响退出码）。
+8. 全站 30 条演示补齐可索引正文（[content/](src/lib/content/index.ts)）：每页导语 + 3–5 段讲解 + 1 道例题 + 2–3 条误区，中文字符数 800–1500、主关键词密度 ≤5/千字，正文位于 `data-demo-row` 之后、标题从 `h2` 起，不占画布同屏高度。
+9. FAQ 结构化数据：每页正文 FAQ ≥3 条，`Meta.tsx` 追加 `FAQPage` 节点、`mainEntity` 由正文 FAQ 逐条映射，与既有 `LearningResource` / `BreadcrumbList` 并存。
+10. 内链体系：页面底部「相关演示」按同 topic 优先 + 同 category 补齐派生 3 条，面包屑升级为「首页 → 章节 → 当前」三段可点击，成员数 ≥3 的 topic 自动产出 `/topic/<slug>/` hub 页并与成员页双向互链。
 
 ### 7.3 剩余项（按优先级）
 
@@ -465,10 +473,30 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 | 优先级 | 议题 | 现状与依据 | 建议做法 | 建议 change |
 | --- | --- | --- | --- | --- |
 | P1 | 全站元数据补齐 | 30 条里 24 条仍无 `title`；14 条关键词少于均值 8.87（最低 5 条） | 按 `convex-lens` 的「动画演示（可拖动）」句式逐条补 `title`，关键词补到 9–10 条 | 并入下一个 demo change |
-| P1 | 页面内链与推荐位 | 目前页面之间没有出口，`convex-lens` 的高参与度无法导流 | demo 页底部加「相关演示」区块（同 topic 优先：折射 ↔ 透镜 ↔ 平面镜；斜面 ↔ 滑轮 ↔ 功和机械能） | `add-related-demos` |
 | P2 | 重绘范式回归 | 全站 30 个演示的重绘范式已普查完毕，仅 `air-water-refraction` 存在混合写法导致的闭包陈旧，其余均为单一范式 | 保留第 6 节新增的「交互闭环」检查项，新增 demo 时逐条核对 | 流程项，不单开 change |
+
+> 「页面内链与推荐位」（原 P1，建议 change `add-related-demos`）已随 `grow-search-acquisition` 落地，不再排期：每页底部「相关演示」按同 topic 优先派生 3 条，面包屑升级为三段可点击，成员数 ≥3 的 topic 自动产出 hub 页并双向互链。
 
 ### 7.4 判读纪律
 
 - engagement 只作线索：先用「交互闭环是否完整」与「首屏是否看到画布」这两条可验证的机制解释读数差异，再决定是否改动页面；不要为提升读数去堆砌文案。
 - 任何改动的验收都以脚本为准：`npm run verify:layout` 的首屏可达性行、`npm run build`、`npm run seo:check`、`npm run build:prerender` 四项全绿才算完成。
+
+---
+
+## 8. 搜索侧指标周记录
+
+本节记录 Search Console 与百度搜索资源平台的周度读数，用于判断「新增正文 + FAQ 结构化数据 + 内链 + hub 页」是否真的带来曝光与点击。**每周固定一天填一行，缺失的字段写「无数据」而不是留空**，否则无法区分「读数为 0」与「没取到数」。
+
+取数口径：
+
+- **曝光 / 点击 / CTR**：Search Console「效果」报告，按整站口径，时间范围取自然周（周一至周日）。CTR 由前两项相除得到，不单独取数。
+- **已编入索引 / 已抓取未编入索引**：Search Console「网页」报告的两个计数，同一天取数，避免不同步。
+- **百度口径**：百度搜索资源平台的「索引量」与「流量与关键词」，仅记总量，不与 GA4 或 Search Console 相加。
+- 结构化的改动（新增正文、新增 FAQ、新增 hub 页）在表下「本周改动」一行注明，便于把读数变化与具体改动对齐。
+
+| 周起始日期 | 曝光 | 点击 | CTR | 已编入索引 | 已抓取未编入索引 | 百度索引量 | 本周改动 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 待填 | 无数据 | 无数据 | 无数据 | 无数据 | 无数据 | 无数据 | 全站 30 页正文 + FAQPage 上线、hub 页与内链上线 |
+
+> 判读纪律沿用 7.4：单周读数不构成结论。只有当「已编入索引」连续两周上升、且「已抓取未编入索引」同步下降时，才认定正文与结构化数据被有效收录；若曝光上升而点击不动，先查标题与描述，不要继续加正文。

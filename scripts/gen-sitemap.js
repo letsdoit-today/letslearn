@@ -3,6 +3,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 
 import { rootDir, SITE_URL, HOME_PATHS, readDemos, resolveDemoSources } from './demo-sources.js';
+import { deriveHubs, hubSourcePaths, hubUrl } from './lib/hubs.js';
 
 const sitemapPath = path.join(rootDir, 'public', 'sitemap.xml');
 
@@ -25,7 +26,7 @@ function gitLastCommit(paths) {
   }
 }
 
-function buildSitemap(demos, sources) {
+function buildSitemap(demos, sources, hubs) {
   const routes = [{ loc: `${SITE_URL}/`, lastmod: gitLastCommit(HOME_PATHS) }];
   for (const demo of demos) {
     const normalized = demo.path.replace(/^\/+|\/+$/g, '');
@@ -35,6 +36,12 @@ function buildSitemap(demos, sources) {
     routes.push({
       loc: `${SITE_URL}/${normalized}/`,
       lastmod: gitLastCommit(source ? [source] : ['src/lib/demos.json']),
+    });
+  }
+  for (const hub of hubs) {
+    routes.push({
+      loc: hubUrl(hub.slug),
+      lastmod: gitLastCommit(hubSourcePaths(hub, sources)),
     });
   }
 
@@ -66,8 +73,9 @@ function extractLocs(xml) {
 function main() {
   const demos = readDemos();
   const sources = resolveDemoSources();
-  const content = buildSitemap(demos, sources);
-  const total = demos.length + 1;
+  const hubs = deriveHubs();
+  const content = buildSitemap(demos, sources, hubs);
+  const total = demos.length + hubs.length + 1;
 
   if (isCheck) {
     if (!fs.existsSync(sitemapPath)) {

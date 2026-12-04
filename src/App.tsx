@@ -2,6 +2,8 @@ import type { ComponentType } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './components/Dashboard';
+import { TopicHub } from './components/TopicHub';
+import { hubs } from './lib/hubs';
 import FallingBall from './demos/FallingBall';
 import FrictionInclinedPlane from './demos/FrictionInclinedPlane';
 import AirWaterRefraction from './demos/AirWaterRefraction';
@@ -72,6 +74,9 @@ function App() {
     <Layout>
       <Routes>
         <Route path="/" element={<Dashboard />} />
+        {hubs.map((hub) => (
+          <Route key={hub.slug} path={hub.path} element={<TopicHub hub={hub} />} />
+        ))}
         {Demos.map((demo) => {
           const Component = demoComponents[demo.slug];
           return Component ? (

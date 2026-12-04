@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { useSEO } from '@/hooks/useSEO';
 import Demos, { categoryLabels, siteName, siteUrl } from '@/lib/Meta';
+import { hubs } from '@/lib/hubs';
 
 
 const Dashboard: React.FC = () => {
@@ -65,6 +66,30 @@ const Dashboard: React.FC = () => {
           {categoryCount.map((item) => `${item.label} ${item.count} 个`).join(' · ')}
         </p>
       </div>
+
+      {hubs.length > 0 ? (
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-semibold tracking-tight">章节入口</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {hubs.map((hub) => (
+              <Link
+                key={hub.slug}
+                to={hub.path}
+                className="group rounded-lg border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
+              >
+                <div className="text-sm font-medium transition-colors group-hover:text-primary">
+                  {hub.stage}
+                  {hub.categoryLabel}
+                  {hub.topic}
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {hub.members.length} 个互动演示
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {Demos.map((demo) => (

@@ -24,6 +24,7 @@ import {
 import { Link, useLocation } from 'react-router-dom';
 import { cn, normalizePath } from '@/lib/utils';
 import Demos, { Demo } from '@/lib/Meta';
+import { getHubByTopic, hubs } from '@/lib/hubs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const CONTACT = {
@@ -84,13 +85,29 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     }
   };
 
+  // 面包屑三段：首页 / 章节 hub（仅当该 topic 有 hub 页）/ 当前页
   const getBreadcrumb = () => {
     const demo = Demos.find(d => normalizePath(d.path) === normalizePath(path));
     if (demo) {
-      return demo.name;
+      const hub = getHubByTopic(demo.topic);
+      return {
+        hub: hub
+          ? { path: hub.path, label: `${hub.stage}${hub.categoryLabel}${hub.topic}` }
+          : null,
+        current: demo.name,
+      };
     }
-    return '';
+    const hub = hubs.find(item => normalizePath(item.path) === normalizePath(path));
+    if (hub) {
+      return {
+        hub: null,
+        current: `${hub.stage}${hub.categoryLabel}${hub.topic}`,
+      };
+    }
+    return { hub: null, current: '' };
   };
+
+  const breadcrumb = getBreadcrumb();
 
   const toggleGroup = (groupId: string) => {
     setExpandedGroups(prev => 
@@ -329,12 +346,28 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
              <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="/">首页</BreadcrumbLink>
+                  <BreadcrumbLink asChild>
+                    <Link to="/">首页</Link>
+                  </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{getBreadcrumb()}</BreadcrumbPage>
-                </BreadcrumbItem>
+                {breadcrumb.hub ? (
+                  <>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbLink asChild>
+                        <Link to={breadcrumb.hub.path}>{breadcrumb.hub.label}</Link>
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                  </>
+                ) : null}
+                {breadcrumb.current ? (
+                  <>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>{breadcrumb.current}</BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                ) : null}
               </BreadcrumbList>
             </Breadcrumb>
           </div>

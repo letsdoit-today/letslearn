@@ -1,10 +1,13 @@
 import { execFileSync } from 'child_process';
 
 import { rootDir, HOME_PATHS, readDemos, resolveDemoSources, demoUrl, homeUrl } from './demo-sources.js';
+import { deriveHubs, hubUrl } from './lib/hubs.js';
 
 const ZERO_SHA = /^0{40}$/;
 const DEMOS_JSON = 'src/lib/demos.json';
 const SEO_SOURCE = 'src/lib/Meta.tsx';
+const TOPICS_JSON = 'src/lib/topics.json';
+const HUB_SOURCES = ['src/lib/hubConfig.ts', 'src/lib/hubs.ts', 'src/components/TopicHub.tsx'];
 const DEMO_SOURCE_RE = /^src\/demos\/[^/]+\.tsx$/;
 
 // 这些字段参与 title / description / keywords / canonical 派生，任一变化都算内容变化
@@ -47,6 +50,10 @@ export function computeTargets({ before, head = 'HEAD' } = {}) {
 
   if (files.includes(SEO_SOURCE)) {
     return fullTargets(`${SEO_SOURCE} 变更，站点级 SEO 派生源变化`);
+  }
+
+  if (files.includes(TOPICS_JSON) || files.some((file) => HUB_SOURCES.includes(file))) {
+    return fullTargets('章节配置或 hub 页组件变更，hub 路由集合可能变化');
   }
 
   const oldJson = gitResult(['show', `${before}:${DEMOS_JSON}`]);
@@ -94,15 +101,28 @@ export function computeTargets({ before, head = 'HEAD' } = {}) {
 }
 
 export function allUrls() {
-  return [homeUrl(), ...readDemos().map((demo) => demoUrl(demo.slug))];
+  const hubs = deriveHubs();
+  return [homeUrl(), ...readDemos().map((demo) => demoUrl(demo.slug)), ...hubs.map((hub) => hubUrl(hub.slug))];
 }
 
-// IndexNow 用：首页 + 新增 + 变更；全量模式直接返回全部
+// 成员页内容变化时，其所属章节 hub 的成员摘要也同步变化，因此一并推送
+function hubUrlsForSlugs(slugs) {
+  const hubs = deriveHubs();
+  const urls = [];
+  for (const hub of hubs) {
+    if (hub.members.some((member) => slugs.includes(member.slug))) urls.push(hubUrl(hub.slug));
+  }
+  return urls;
+}
+
+// IndexNow 用：首页 + 新增 + 变更（含受影响的 hub）；全量模式直接返回全部
 export function urlsForTargets(targets) {
   if (targets.full) return allUrls();
   const urls = [];
   if (targets.homepage) urls.push(homeUrl());
-  for (const slug of [...targets.added, ...targets.changed]) urls.push(demoUrl(slug));
+  const demos = [...targets.added, ...targets.changed];
+  for (const slug of demos) urls.push(demoUrl(slug));
+  urls.push(...hubUrlsForSlugs(demos));
   return urls;
 }
 
@@ -115,5 +135,9 @@ export function groupTargets(targets) {
   const primary = [];
   if (targets.homepage) primary.push(homeUrl());
   for (const slug of targets.added) primary.push(demoUrl(slug));
-  return { primary, secondary: targets.changed.map(demoUrl) };
+  const secondary = [
+    ...targets.changed.map(demoUrl),
+    ...hubUrlsForSlugs([...targets.added, ...targets.changed]),
+  ];
+  return { primary, secondary };
 }

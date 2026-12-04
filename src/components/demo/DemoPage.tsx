@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { RevisitBar } from '@/components/demo/RevisitBar';
+import { DemoContent } from '@/components/demo/DemoContent';
+import { RelatedDemos } from '@/components/demo/RelatedDemos';
+import { contentSlugs } from '@/lib/content';
 import { useEngagementEvents } from '@/hooks/useEngagementEvents';
 import { cn } from '@/lib/utils';
+
+// 只对已写好正文的演示渲染正文区块，避免任何遗漏 slug 直接把页面打挂
+const CONTENT_SLUGS = new Set(contentSlugs());
 
 declare global {
   interface Window {
@@ -54,6 +61,11 @@ export function DemoPage({
   }, []);
 
   useEngagementEvents();
+
+  // 路由即 slug（demos.json 保证 path 与 slug 一致），因此正文与内链无需逐页传参
+  const { pathname } = useLocation();
+  const slug = pathname.replace(/^\/+|\/+$/g, '');
+  const hasContent = CONTENT_SLUGS.has(slug);
 
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
@@ -134,6 +146,8 @@ export function DemoPage({
               <div className="text-xs text-muted-foreground">{reference}</div>
             ) : null}
             {extra ? <div>{extra}</div> : null}
+            {hasContent ? <DemoContent slug={slug} heading={`${title}：知识点讲解`} /> : null}
+            {hasContent ? <RelatedDemos slug={slug} /> : null}
             <RevisitBar />
           </div>
         </CardContent>

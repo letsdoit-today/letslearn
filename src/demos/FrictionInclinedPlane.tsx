@@ -571,7 +571,7 @@ const FrictionInclinedPlane: React.FC = () => {
       extra={
         <div className="space-y-4">
           <div className="rounded-lg border bg-muted/40 p-3 text-sm flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="text-muted-foreground">相关演示：</span>
+            <span className="text-muted-foreground">延伸阅读：</span>
             <Link className="text-primary underline-offset-4 hover:underline" to="/lever-balance/">
               杠杆平衡条件
             </Link>

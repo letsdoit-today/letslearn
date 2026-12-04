@@ -4,6 +4,8 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 
+import { deriveHubs, hubSourcePaths, readTopics } from './lib/hubs.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.join(__dirname, '..');
@@ -13,13 +15,16 @@ const BASE_URL = `http://localhost:${PORT}`;
 const CLIP_WIDTH = 1200;
 const CLIP_HEIGHT = 630;
 
-// 分享图与 demos.json 同源：新增 demo 后自动纳入，无需再手工维护 routes。
-// `buildDemoSEO` 按 slug 拼出 `og-${slug}.jpg`，因此这里少一条就会让该页 og:image 变成 404。
+// 分享图与 demos.json / topics.json 同源：新增 demo 或 hub 后自动纳入，无需手工维护 routes。
+// `buildDemoSEO` 按 slug 拼出 `og-${slug}.jpg`，`TopicHub` 拼出 `og-topic-${slug}.jpg`，
+// 因此这里少一条就会让该页 og:image 变成 404。
 const demosPath = path.join(rootDir, 'src', 'lib', 'demos.json');
 const demos = JSON.parse(fs.readFileSync(demosPath, 'utf-8'));
+const hubs = deriveHubs();
 const routes = [
   { slug: 'dashboard', path: '/', isDemo: false },
   ...demos.map((demo) => ({ slug: demo.slug, path: demo.path, isDemo: true })),
+  ...hubs.map((hub) => ({ slug: `topic-${hub.slug}`, path: `/topic/${hub.slug}/`, isDemo: false, hub })),
 ];
 
 // 增量生成：只对「页面源文件指纹」发生变化的路由重新截图，避免每次都全量重跑。
@@ -101,6 +106,16 @@ function fingerprint(files, extra) {
 }
 
 function buildFingerprint(route, sources) {
+  if (route.hub) {
+    // hub 页展示章节正文与成员卡片，成员或章节配置改动都会影响截图
+    const files = [
+      ...hubSourcePaths(route.hub, sources),
+      'src/components/TopicHub.tsx',
+      ...SHARED_SOURCES,
+    ];
+    return fingerprint(files, JSON.stringify(readTopics()));
+  }
+
   if (!route.isDemo) {
     // 首页展示整份 demo 列表，因此任何条目的改动都会影响它
     const files = ['src/App.tsx', 'src/components/Dashboard.tsx', ...SHARED_SOURCES];

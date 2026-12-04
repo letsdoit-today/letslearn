@@ -4,6 +4,8 @@ import { fileURLToPath } from 'url';
 import { exec, spawn } from 'child_process';
 import { promisify } from 'util';
 
+import { deriveHubs } from './lib/hubs.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const execAsync = promisify(exec);
@@ -11,10 +13,15 @@ const execAsync = promisify(exec);
 const PORT = 4173;
 const BASE_URL = `http://localhost:${PORT}`;
 
-// 從單一數據源 demos.json 派生需要預渲染的路由，並包含首頁
+// 從單一數據源 demos.json / topics.json 派生需要預渲染的路由，並包含首頁
 const demosPath = path.join(__dirname, '..', 'src', 'lib', 'demos.json');
 const demos = JSON.parse(fs.readFileSync(demosPath, 'utf-8'));
-const routes = [{ path: '/' }, ...demos.map((demo) => ({ path: demo.path }))];
+const hubs = deriveHubs();
+const routes = [
+  { path: '/' },
+  ...demos.map((demo) => ({ path: demo.path })),
+  ...hubs.map((hub) => ({ path: `/topic/${hub.slug}/` })),
+];
 
 // 輪詢端口直到服務器就緒（替代固定 sleep）
 async function waitForServer(url, { timeout = 30000, interval = 250 } = {}) {

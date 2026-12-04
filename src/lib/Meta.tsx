@@ -1,6 +1,11 @@
 import type { ComponentType } from 'react';
 import demos from '@/lib/demos.json';
 import { getDemoIcon } from '@/lib/demoIcons';
+import { getDemoContent } from '@/lib/content';
+import { MIN_HUB_MEMBERS, topicHubPath, topicMetaByTitle } from '@/lib/hubConfig';
+import { categoryLabels, categoryLabel, siteName, siteUrl } from '@/lib/site';
+
+export { categoryLabels, categoryLabel, siteName, siteUrl };
 
 //declare the type of the demo
 export type Demo = {
@@ -14,17 +19,6 @@ export type Demo = {
   topic?: string;
   title?: string;
 }
-
-export const siteUrl = 'https://learn.letsdoit.today';
-export const siteName = '理科演示平台';
-
-export const categoryLabels: Record<string, string> = {
-  math: '数学',
-  physics: '物理',
-  chemistry: '化学',
-  biology: '生物',
-  geography: '地理',
-};
 
 const Demos: Demo[] = demos.map((demo) => ({
   name: demo.name,
@@ -48,7 +42,7 @@ const seoCache = new Map<string, ReturnType<typeof buildDemoSEOUncached>>();
 
 function buildDemoSEOUncached(slug: string) {
   const demo = getDemoBySlug(slug);
-  const subject = categoryLabels[demo.category] ?? '理科';
+  const subject = categoryLabel(demo.category);
   const topic = demo.topic ?? '';
 
   const brandSuffix = ` | ${siteName}`;
@@ -57,6 +51,39 @@ function buildDemoSEOUncached(slug: string) {
       ? demo.title
       : `${demo.title}${brandSuffix}`
     : `${demo.name} - ${subject}${topic}互动演示${brandSuffix}`;
+
+  // 面包屑中间层：只有该 topic 真的产出了 hub 页时才插入，避免指向不存在的路由
+  const topicMeta = topicMetaByTitle(demo.topic);
+  const memberCount = topicMeta
+    ? Demos.filter((item) => item.topic === topicMeta.title).length
+    : 0;
+  const hubCrumb =
+    topicMeta && memberCount >= MIN_HUB_MEMBERS
+      ? {
+          '@type': 'ListItem',
+          position: 2,
+          name: `${topicMeta.stage}${subject}${topicMeta.title}`,
+          item: `${siteUrl}${topicHubPath(topicMeta.slug)}`,
+        }
+      : null;
+
+  const breadcrumbItems = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: '首页',
+      item: `${siteUrl}/`,
+    },
+    ...(hubCrumb ? [hubCrumb] : []),
+    {
+      '@type': 'ListItem',
+      position: hubCrumb ? 3 : 2,
+      name: demo.name,
+      item: `${siteUrl}${demo.path}`,
+    },
+  ];
+
+  const content = getDemoContent(slug);
 
   return {
     title: pageTitle,
@@ -69,20 +96,7 @@ function buildDemoSEOUncached(slug: string) {
       '@graph': [
         {
           '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: '首页',
-              item: `${siteUrl}/`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: demo.name,
-              item: `${siteUrl}${demo.path}`,
-            },
-          ],
+          itemListElement: breadcrumbItems,
         },
         {
           '@type': 'LearningResource',
@@ -98,6 +112,18 @@ function buildDemoSEOUncached(slug: string) {
           about: { '@type': 'Thing', name: topic ? `${subject}·${topic}` : subject },
           isPartOf: { '@id': `${siteUrl}/#website` },
           publisher: { '@id': `${siteUrl}/#organization` },
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': `${siteUrl}${demo.path}#faq`,
+          mainEntity: content.faq.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
         },
       ],
     },

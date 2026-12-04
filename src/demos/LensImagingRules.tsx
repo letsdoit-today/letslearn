@@ -354,7 +354,7 @@ const LensImagingRules: React.FC = () => {
           </div>
 
           <div className="rounded-lg border bg-muted/40 p-3 text-sm space-x-3">
-            <span className="text-muted-foreground">相关演示：</span>
+            <span className="text-muted-foreground">延伸阅读：</span>
             <Link className="text-primary underline-offset-4 hover:underline" to="/convex-lens/">
               凸透镜成像规律动画演示（可拖动）
             </Link>
