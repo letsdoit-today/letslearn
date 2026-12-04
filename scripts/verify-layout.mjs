@@ -24,6 +24,11 @@ const FOLDED_NAV_MIN_WIDTH = 1280;
 
 const OVERLAY_AREA_LIMIT = 0.25;
 
+const FIRST_SCREEN_DESKTOP_VIEWPORT = '1366x768';
+const FIRST_SCREEN_DESKTOP_MAX_TOP = 120;
+const FIRST_SCREEN_MOBILE_VIEWPORT = '390x844';
+const FIRST_SCREEN_MOBILE_MIN_VISIBLE_RATIO = 0.6;
+
 const demosPath = path.join(__dirname, '..', 'src', 'lib', 'demos.json');
 const demos = JSON.parse(fs.readFileSync(demosPath, 'utf-8'));
 const routes = demos.map((demo) => demo.path);
@@ -177,6 +182,27 @@ async function checkRoute(page, route, viewport, { foldedNav }) {
           : `未完整进入首屏（可见 ${(firstScreen.visibleRatio * 100).toFixed(0)}%）`
       }`,
     );
+    if (viewport.name === FIRST_SCREEN_DESKTOP_VIEWPORT) {
+      if (firstScreen.top > FIRST_SCREEN_DESKTOP_MAX_TOP) {
+        failures.push(
+          `${label}: 首屏画布顶边 ${Math.round(firstScreen.top)}px 超过 ${FIRST_SCREEN_DESKTOP_MAX_TOP}px 上限`,
+        );
+      }
+      if (!firstScreen.fullyVisible) {
+        failures.push(
+          `${label}: 首屏画布未完整进入视口（可见 ${(firstScreen.visibleRatio * 100).toFixed(0)}%）`,
+        );
+      }
+    }
+    if (viewport.name === FIRST_SCREEN_MOBILE_VIEWPORT) {
+      if (firstScreen.visibleRatio < FIRST_SCREEN_MOBILE_MIN_VISIBLE_RATIO) {
+        failures.push(
+          `${label}: 首屏画布可见比例 ${(firstScreen.visibleRatio * 100).toFixed(0)}% 低于 ${
+            FIRST_SCREEN_MOBILE_MIN_VISIBLE_RATIO * 100
+          }% 下限`,
+        );
+      }
+    }
   } else {
     console.log(`   ${label}: 首屏可达性 未找到画布元素`);
   }

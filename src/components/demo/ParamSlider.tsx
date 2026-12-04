@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
+import { trackSliderChange } from '@/hooks/useEngagementEvents';
 
 export interface ParamSliderProps {
   label: string;
@@ -38,6 +39,7 @@ export function ParamSlider({
         step={step}
         disabled={disabled}
         onValueChange={(vals) => onValueChange(vals[0])}
+        onValueCommit={() => trackSliderChange(label)}
       />
       {helper}
     </div>

@@ -11,6 +11,7 @@ import { ParamSlider } from '@/components/demo/ParamSlider';
 import { PrincipleCard } from '@/components/demo/PrincipleCard';
 import { buildDemoSEO, getDemoBySlug } from '@/lib/Meta';
 import { palette, rgba } from '@/lib/palette';
+import { trackTirReached } from '@/hooks/useEngagementEvents';
 
 const SLUG = 'air-water-refraction';
 const demo = getDemoBySlug(SLUG);
@@ -186,6 +187,11 @@ const AirWaterRefraction: React.FC = () => {
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
     };
   }, [isPlaying, animate]);
+
+  useEffect(() => {
+    if (!data.isTIR) return;
+    trackTirReached();
+  }, [data.isTIR]);
 
   useSVGScene(svgRef, (s) => {
     // Static Elements

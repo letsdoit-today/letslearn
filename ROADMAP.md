@@ -447,13 +447,25 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 
 ### 7.3 剩余项（按优先级）
 
+已随 change `improve-demo-retention` 落地、不再排期的三项：首屏折叠（原理区下沉 + 页头压缩，断言进 `verify:layout`）、交互埋点（`slider_change` / `play_click` / `tir_reached` / `hub_click`，GA4 + 百度统计双写）、移动端 KPI 高度（窄屏两行网格）。
+
+双端计数基线记录方式（待线上部署满 7 天后填入实测值）：
+
+- 两端绝对值不可相加，也不能直接相减：GA4 与百度统计的采样、去重与会话切分规则不同，同一用户在两端的计数天然不一致。
+- 唯一可用的比对口径是「同一事件名 + 同一 slug」的**比值**，例如 `baidu(slider_change, air-water-refraction) / ga4(slider_change, air-water-refraction)`；比值长期稳定在某个区间即视为两端覆盖一致，比值突变说明一端被拦截或代码安装失效。
+- 基线表按事件逐行填写，每行只记比值与样本量（两端各自的事件计数），不记「合计」。
+
+| 事件名 | slug 口径 | GA4 计数 | 百度计数 | 比值（百/GA） | 记录日期 |
+| --- | --- | --- | --- | --- | --- |
+| `slider_change` | 按 demo slug | 待填 | 待填 | 待填 | 待填 |
+| `play_click` | 按 demo slug | 待填 | 待填 | 待填 | 待填 |
+| `tir_reached` | 仅光学演示 | 待填 | 待填 | 待填 | 待填 |
+| `hub_click` | 来源 → 目标 | 待填 | 待填 | 待填 | 待填 |
+
 | 优先级 | 议题 | 现状与依据 | 建议做法 | 建议 change |
 | --- | --- | --- | --- | --- |
-| P0 | 首屏折叠 | 新增的首屏可达性报告项显示：1366×768 下多数路由画布顶边落在 440–740px，`solubility-curve` 仅可见 8%，`air-water-refraction` / `friction-inclined-plane` 可见 72% / 67%；390×844 下两页仅可见 70% / 56% | 压缩页头（面包屑 + 标题 + 描述）或把原理区整体下沉到画布之后；目标是桌面 1366×768 下画布完整进入首屏 | `optimize-first-screen` |
 | P1 | 全站元数据补齐 | 30 条里 24 条仍无 `title`；14 条关键词少于均值 8.87（最低 5 条） | 按 `convex-lens` 的「动画演示（可拖动）」句式逐条补 `title`，关键词补到 9–10 条 | 并入下一个 demo change |
 | P1 | 页面内链与推荐位 | 目前页面之间没有出口，`convex-lens` 的高参与度无法导流 | demo 页底部加「相关演示」区块（同 topic 优先：折射 ↔ 透镜 ↔ 平面镜；斜面 ↔ 滑轮 ↔ 功和机械能） | `add-related-demos` |
-| P2 | 交互埋点 | 现有 engagement 只能区分「停留」与「跳出」，无法区分「看一眼就走」与「真的玩过」 | GA4 自定义事件：`slider_change`、`play_click`、`tir_reached`（全反射被触发）；同时约定会话数 ≥ 100 才进入排序判读 | `add-engagement-events` |
-| P2 | 移动端 KPI 高度 | 390×844 下 `friction-inclined-plane` KPI 条 199px、`air-water-refraction` 171px，约占屏高 24% / 20%，与画布争抢首屏 | KPI 在窄屏改为两行横向滚动，或只保留 3 项核心读数 | 并入 `optimize-first-screen` |
 | P2 | 重绘范式回归 | 全站 30 个演示的重绘范式已普查完毕，仅 `air-water-refraction` 存在混合写法导致的闭包陈旧，其余均为单一范式 | 保留第 6 节新增的「交互闭环」检查项，新增 demo 时逐条核对 | 流程项，不单开 change |
 
 ### 7.4 判读纪律

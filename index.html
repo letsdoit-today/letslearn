@@ -90,6 +90,17 @@
         })(window, document, 'clarity', 'script', 'zj81ic7h4z');
       }
     </script>
+    
+    <!-- 百度统计：国内下沉端，仅在线上域名 learn.letsdoit.today 加载；队列在守卫外先行初始化，避免 hm.js 未就绪时早到事件丢失 -->
+    <script>
+      window._hmt = window._hmt || [];
+      if (location.hostname === 'learn.letsdoit.today') {
+        var hm = document.createElement('script');
+        hm.async = true;
+        hm.src = 'https://hm.baidu.com/hm.js?dbcf7bb635e68cc45a1013631b07a660';
+        document.head.appendChild(hm);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

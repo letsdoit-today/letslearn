@@ -10,11 +10,11 @@ export interface KpiItem {
 
 export function KpiBar({ items, children }: { items: KpiItem[]; children?: ReactNode }) {
   return (
-    <div data-demo-kpi className="flex flex-wrap items-stretch gap-2">
+    <div data-demo-kpi className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:items-stretch">
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex-1 min-w-[6.5rem] rounded-lg border bg-card px-3 py-2"
+          className="rounded-lg border bg-card px-3 py-2 md:flex-1 md:min-w-[6.5rem]"
         >
           <div className="text-[11px] leading-tight text-muted-foreground truncate">
             {item.label}
