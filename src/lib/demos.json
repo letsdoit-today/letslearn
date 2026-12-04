@@ -150,6 +150,15 @@
     "topic": "函数"
   },
   {
+    "slug": "linear-function-graph",
+    "name": "一次函数图像与参数",
+    "category": "math",
+    "path": "/linear-function-graph/",
+    "description": "交互式一次函数图像演示，采用横纵同比例的方格纸坐标，调节一次项系数 k 与常数项 b，同步绘制 y = kx + b 与同 k 的参考直线 y = kx，并用可开关的基准线 y = x 对照陡缓，通过可拖动探针的升降小三角把「每向右 1 格 y 变化 k」显性化，直观区分「k 决定倾斜、b 决定与 y 轴交点并整体平移」。",
+    "keywords": ["一次函数", "正比例函数", "斜率", "截距", "函数图像", "平移", "增减性", "初中数学"],
+    "topic": "函数"
+  },
+  {
     "slug": "series-parallel-circuits",
     "name": "串并联电路实验",
     "category": "physics",

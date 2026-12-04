@@ -18,6 +18,7 @@ const iconMap: Record<string, ComponentType<{ className?: string }>> = {
   'mendel-inheritance': Dna,
   'photosynthesis-respiration': Leaf,
   'quadratic-function-graph': FunctionSquare,
+  'linear-function-graph': LineChart,
   'series-parallel-circuits': CircuitBoard,
   'ohm-law': Activity,
   'electric-power': Lightbulb,

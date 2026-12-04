@@ -20,6 +20,7 @@ import PlaneMirror from './demos/PlaneMirror';
 import MendelInheritance from './demos/MendelInheritance';
 import PhotosynthesisRespiration from './demos/PhotosynthesisRespiration';
 import QuadraticFunctionGraph from './demos/QuadraticFunctionGraph';
+import LinearFunctionGraph from './demos/LinearFunctionGraph';
 import SeriesParallelCircuits from './demos/SeriesParallelCircuits';
 import OhmLaw from './demos/OhmLaw';
 import ElectricPower from './demos/ElectricPower';
@@ -53,6 +54,7 @@ const demoComponents: Record<string, ComponentType> = {
   'mendel-inheritance': MendelInheritance,
   'photosynthesis-respiration': PhotosynthesisRespiration,
   'quadratic-function-graph': QuadraticFunctionGraph,
+  'linear-function-graph': LinearFunctionGraph,
   'series-parallel-circuits': SeriesParallelCircuits,
   'ohm-law': OhmLaw,
   'electric-power': ElectricPower,

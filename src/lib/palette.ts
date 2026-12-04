@@ -83,8 +83,10 @@ export const palette = {
   mathCurve: '#1e293b', // slate-800 当前曲线 y = ax² + bx + c
   mathReference: '#94a3b8', // slate-400 参考曲线 y = ax²
   mathAxis: '#94a3b8', // slate-400 对称轴
-  mathVertex: '#ea580c', // orange-600 顶点
+  mathVertex: '#ea580c', // orange-600 顶点 / 竖直间距 b
   mathRoot: '#2563eb', // blue-600 与 x 轴交点
+  mathProbe: '#0ea5e9', // sky-500 探针与升降小三角
+  mathBaseline: '#cbd5e1', // slate-300 基准线 y = x
 
   // 生物（颜色即语义，全站统一）
   bioDominant: '#16a34a', // green-600 显性性状

@@ -14,6 +14,7 @@ import planeMirrorImaging from './plane-mirror-imaging';
 import mendelInheritance from './mendel-inheritance';
 import photosynthesisRespiration from './photosynthesis-respiration';
 import quadraticFunctionGraph from './quadratic-function-graph';
+import linearFunctionGraph from './linear-function-graph';
 import seriesParallelCircuits from './series-parallel-circuits';
 import ohmLaw from './ohm-law';
 import electricPower from './electric-power';
@@ -64,6 +65,7 @@ const registry: Record<string, DemoContent> = {
   'mendel-inheritance': mendelInheritance,
   'photosynthesis-respiration': photosynthesisRespiration,
   'quadratic-function-graph': quadraticFunctionGraph,
+  'linear-function-graph': linearFunctionGraph,
   'series-parallel-circuits': seriesParallelCircuits,
   'ohm-law': ohmLaw,
   'electric-power': electricPower,
