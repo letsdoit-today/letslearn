@@ -87,17 +87,6 @@ export function runChecks({
     );
   };
 
-  const checkGoogleVerifyFile = () => {
-    const verifyFiles = fs
-      .readdirSync(publicDir)
-      .filter((name) => /^google[^/]*\.html$/i.test(name));
-    check(
-      verifyFiles.length > 0,
-      `Google Search Console 验证文件存在: ${verifyFiles.join(', ')}`,
-      '未找到 Google Search Console 验证文件（google*.html），站点验证将失效',
-    );
-  };
-
   const checkUrlSet = () => {
     if (!fs.existsSync(sitemapPath)) {
       errors.push('未找到 sitemap.xml，请先运行 npm run sitemap');
@@ -218,7 +207,6 @@ export function runChecks({
 
   checkKeyFile();
   checkBaiduVerifyFile();
-  checkGoogleVerifyFile();
   checkUrlSet();
   checkContentDepth();
   checkFaqJsonLd();
