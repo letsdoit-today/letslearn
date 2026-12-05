@@ -8,8 +8,10 @@
 - 画布样式为 `max-h-[calc(100vh_-_12rem)]`，高度随视口与宽度变化；`KpiBar` 在画布列内、画布下方。
 - `scripts/verify-layout.mjs` 已有 `measureFirstScreen()`，当前输出「画布顶边距视口顶部」与「完整进入首屏 / 可见比例」两项，但只作为报告，不参与失败判定。
 - `index.html` 内联脚本已用 `location.hostname === 'learn.letsdoit.today'` 守卫 GA4 与 Clarity，域名守卫的范式已经存在，但页面代码没有任何事件上报封装。
-- GA4 与 Clarity 的服务器均在境外，国内访客大量加载失败，现有行为数据因此是偏样本：只有能连上的那批用户被统计，而这批人往往不是要优化的对象。百度统计（`hm.baidu.com`）国内可达，可作为第二个下沉端。
-- 百度统计只有 `_trackEvent(category, action, label, value)` 这种三元组接口，没有 GA4 那样的任意键值参数，两端必须做参数映射。
+- GA4 的服务器在境外且在国内常被阻断，现有行为数据因此是偏样本：只有能连上的那批用户被统计，而这批人往往不是要优化的对象。
+- Clarity 的服务器同样在境外，但与 GA4 不同，它在国内**未被阻断**（延迟可能高于百度统计），因此能覆盖国内大部分访客——这正是它取代百度统计作为事件对照端的依据。
+- 百度统计免费版已取消自定义事件能力，只剩页面级 PV/UV/来源；`hm.js` 仍保留，作为国内访问量的独立量级校验，不再承载任何事件。
+- Clarity 的自定义事件接口只接受事件名（`clarity('event', name)`），没有 GA4 那样的任意键值参数；`clarity('set', key, value)` 是**会话级**标签而非事件属性，且后写覆盖前写。附加参数只能由 GA4 承载。
 - 现有 `demo-workspace-layout` spec 明确要求「原理讲解通栏呈现且位于工作台之前」，与首屏约束直接冲突；本 change 以 RENAMED + MODIFIED 的方式把它改为「位于工作台之后」。
 - 站点无账号体系、无后端，`localStorage` 是唯一可用的持久化载体。
 
@@ -17,7 +19,7 @@
 
 **Goals:**
 - 让画布在未滚动首屏内可见，且不通过缩小画布达成。
-- 用 4 个事件把「看一眼」与「真玩过」区分开，双写 GA4 与百度统计，且不主动上报任何个人标识。
+- 用 4 个事件把「看一眼」与「真玩过」区分开，按三端分工上报（GA4 事件真值 / Clarity 可达性参照 / 百度仅页面级 PV），且不携带任何身份信息。
 - 提供无需账号的收藏、分享与回访入口，不拖慢画布首绘。
 
 **Non-Goals:**
@@ -36,53 +38,71 @@
 
 与 `grow-search-acquisition` 的协调：该 change 的正文区也在 `extra`，约定插入顺序 `principles → 正文 → 相关演示`，两个 change **串行落地**（本 change 先）。
 
-### 2. 埋点封装为 `src/lib/analytics.ts`，双端适配器 + 域名守卫下沉到函数内
+### 2. 埋点封装为 `src/lib/analytics.ts`，三端适配器 + 域名守卫下沉到函数内
 
 ```
 track(name, params)
   ├─ 守卫：hostname !== 'learn.letsdoit.today' → return
   ├─ 端 A（GA4）：typeof gtag === 'function' ? gtag('event', name, params) : skip
-  └─ 端 B（百度统计）：Array.isArray(_hmt) ? _hmt.push(['_trackEvent', ...]) : skip
+  ├─ 端 B（Clarity）：typeof clarity === 'function'
+  │      ? (setSlugTag(slug); clarity('event', name)) : skip
+  └─ 端 C（百度）：不参与事件，仅 `hm.js` 自带页面级 PV
 ```
 
-**队列先行（queue-first）**：`window._hmt` 必须与 `window.dataLayer` 一样，在 `index.html` 的守卫**之外**先初始化为空数组，`hm.js` 的加载放在守卫**之内**。这与现有 GA4 范式完全一致（`index.html` 第 68 行无条件建 `dataLayer`、第 70 行才守卫加载脚本），也与 Clarity 的 `c[a].q` 队列桩同构。
+**三端分工**：GA4 承载事件与全部参数，是事件级分析的唯一真值；Clarity 只承载事件名与会话级 `slug` 标签；百度统计不再被页面代码触碰。
 
-原因：`hm.js` 是异步脚本，加载完成前 `window._hmt` 若是 `undefined`，用户在首屏立刻拖动滑块产生的事件会被直接丢弃——而首屏交互恰恰是最重要的样本，丢的正是要观测的那批人。队列先行后，早到的事件进数组，`hm.js` 就位时自动消费。GA4 无此问题：`gtag` 函数在 `index.html` 第 69 行无条件声明，`dataLayer` 必然存在。
+**Clarity 不需要队列先行**：`index.html` 在守卫内**同步**创建了 `clarity` 桩（`c[a] = c[a] || function(){ (c[a].q = c[a].q || []).push(arguments); }`），它比 `main.tsx` 的模块执行更早，线上首个事件到达时函数必然存在，不存在 `_hmt` 那种「异步脚本未就位、首屏事件被丢」的问题。守卫只在线上域名下建桩，因此本地与预渲染里 `window.clarity` 为 `undefined`，`typeof` 判断天然为 false，域名守卫之外还多一层自然隔离。
 
-因此端 B 的判空口径是「`_hmt` 是数组就 push」，**不是**「`hm.js` 已加载才 push」。队列需设上限：若 `hm.js` 被广告拦截插件永久屏蔽，数组会随会话持续增长 → 约定最多缓存 20 条，超出丢弃最旧，避免长会话下的内存累积。
+**队列上限要迁移**：`clarity.q` 在首次调用前是 `undefined` 而不是空数组（桩里的 `c[a].q = c[a].q || []` 只在被调用时才建），因此 `capQueue` 的 `Array.isArray` 判断必须保留，只把目标从 `_hmt` 换成 `clarity.q`；上限 20 条、超出丢最旧的决策原样继承——桩若被广告拦截插件永久屏蔽，`q` 会随会话持续增长。
+
+**`_hmt` 队列先行初始化可以删除**：页面代码不再向 `_hmt` push，`hm.js` 自己会管理它的队列；`window._hmt = window._hmt || []` 这行不再需要，避免留下「页面在推百度事件」的误导性残留。
 
 理由一：`index.html` 的守卫只保证**脚本不加载**，若页面代码直接调 `gtag(...)`，在 `window.gtag` 存在（dataLayer 已初始化）时会向 `dataLayer` 推入数据但无上报，行为不可观测。把守卫收敛到一个函数，页面组件只调 `track`，本地与预渲染天然静默。
 
-理由二：GA4 与百度统计是两个独立的加载成败点，任一端的失败率都不为零。两端各自判空、互不阻塞，一端缺失时另一端照常上报，且不抛错。
+理由二：GA4 与 Clarity 是两个独立的加载成败点，任一端的失败率都不为零。两端各自判空、互不阻塞，一端缺失时另一端照常上报，且不抛错。
 
-百度统计 siteid 为 `dbcf7bb635e68cc45a1013631b07a660`。该值只被 `index.html` 的 `hm.js` 脚本地址使用，`_hmt.push` 本身不需要 siteid，因此**内联在 `index.html` 的守卫块内**，不建 TS 常量：静态 HTML 无法 import TS 模块（除非引入 vite html transform，而现有 GA ID `G-05M3KZSTCY` 也是内联的，保持同一范式即可）。该值与 GA 测量 ID 一样会出现在每个页面的源码里，属公开配置而非机密，写入仓库与文档均无风险。
+百度统计 siteid 为 `dbcf7bb635e68cc45a1013631b07a660`，Clarity project id 为 `zj81ic7h4z`。两者都只被 `index.html` 的脚本地址使用，**内联在守卫块内**，不建 TS 常量：静态 HTML 无法 import TS 模块，而现有 GA ID `G-05M3KZSTCY` 也是内联的，保持同一范式即可。这两个值与 GA 测量 ID 一样会出现在每个页面的源码里，属公开配置而非机密。
 
-**域名不是白名单开关**：百度统计没有「允许域名」这类拦截配置，站点列表里的域名只用于两件事——报表里的站点标识、以及「代码安装检查」时主动抓取该 URL 看有没有 `hm.js`。因此域名填错不会导致上报被拒，只会让代码安装检查不通过。已有 siteid 时优先在站点行内「修改」域名而不是新建站点，因为新建会生成**新的 siteid**，`index.html` 必须同步改。
+**域名不是白名单开关**：百度统计没有「允许域名」这类拦截配置，站点列表里的域名只用于报表里的站点标识与「代码安装检查」。因此域名填错不会导致 PV 被拒，只会让代码安装检查不通过——它已不再影响事件验证。
 
 四个事件在 `src/hooks/useEngagementEvents.ts` 内绑定，`slider_change` 用「拖动结束」而非 `change` 逐帧触发（`ParamSlider` 已有受控回调），`tir_reached` 用会话内 Set 去重。
 
-### 3. 百度统计侧用三元组承载，事件名保持不变
+### 3. Clarity 侧只发事件名，slug 走会话级标签
 
-百度统计没有任意键值参数，只有 `_trackEvent(category, action, label, value)`。映射约定：
+Clarity 的事件接口只接受事件名，附加信息只能通过会话级标签承载：
 
 ```
-category = 事件名        （如 slider_change）
-action   = 演示 slug     （如 convex-lens）
-label    = 附加参数      （滑块标识，或 来源:目标）
-value    = 省略
+clarity('set', 'slug', 'convex-lens')   ← 进入演示页时设置一次
+clarity('event', 'slider_change')       ← 事件只带名字
 ```
 
-这样两端都按「事件名 + slug」对齐，`label` 只是承载形式不同。`label` 超长时按约定截断但保留 slug 前缀，保证 `category` 与 `action` 始终完整。备选方案「把 params JSON 序列化塞进 label」会让报表无法按字段分组，弃用。
+`setSlugTag` 在模块级记住上次设置的值（`taggedSlug`），同一 slug 不重复 set；换页时再 set 一次。必须先 set 后 event，让回放从第一个事件起就能按 slug 筛。
 
-### 4. 隐私条款按「不主动上报」重新定义
+**方案取舍**：
 
-原 spec 写的是「MUST NOT 上报…任何可跨会话关联的持久 ID」。百度统计默认写入 `HMACCOUNT`、`Hm_lvt_<siteid>` 等持久 cookie，严格按原文会与选定的下沉端直接冲突。修订后的口径：
+| 方案 | Clarity 里怎么带 slug | 事件级 slug 计数 | 结论 |
+| --- | --- | --- | --- |
+| A. 事件名 + 会话标签 | `set('slug')` + `event(name)` | 只能按会话标签筛 | **采用** |
+| B. slug 编进事件名 | `slider_change_convex_lens` | 可以 | 弃用：会膨胀到 90–120 个事件名，`hub_click` 的「来源→目标」组合更会爆炸 |
+| C. 只发事件名 | 不设标签 | 无 | 弃用：回放里失去 demo 上下文 |
 
-- 业务代码不产生、不读取、不拼接任何标识进事件参数；
-- 供应商写入的匿名 cookie 是供应商行为，其中不含业务侧用户信息；
-- 业务侧数据（收藏、最近浏览）仍只存本地、不含身份信息。
+**三个已知代价，写进 spec 而不回避**：
 
-该差异已写入 `specs/engagement-events/spec.md`，并附带可验证场景：检查 `analytics.ts` 及调用点不存在读取 `HMACCOUNT` / `Hm_lvt_*` / `_ga` 的代码。
+1. **标签是会话级、后写覆盖前写**：一次浏览切了 3 个 demo，标签只剩最后一个。Clarity 只回答「这个会话玩过哪个 demo」，不回答「每个 demo 各触发多少次」。
+2. **`hub_click` 的 from/to 无处安放**：只有一个 `slug` 键，`slug=from` 会设，`to` 不设。`hub_click` 在 Clarity 只留事件名，from/to 明细只走 GA4——不为此再开第二个标签键。
+3. **Clarity 的 Events 面板没有标签维度**：无法按 slug 分组事件。交叉分析以 GA4 为唯一真值，Clarity 只用于回放与按 demo 筛会话。
+
+备选方案「把 params JSON 序列化塞进标签」会让标签值变成不可读的自由文本，且仍受单值覆盖限制，弃用。
+
+### 4. 隐私条款只保留可执行的三条禁令
+
+原 spec 的「MUST NOT 上报…任何可跨会话关联的持久 ID」与「业务代码不产生、不携带任何标识」都是无法机械验证的自我承诺：前者与供应商 cookie 冲突，后者在禁掉身份注入接口后已无对象可约束。修订后只保留三条各自对应一个检查动作的禁令：
+
+- **禁止身份注入**：MUST NOT 调用 `clarity('identify', ...)` 或任何等价的用户 ID 注入接口（`grep -r "identify" src/ index.html` 为空即通过）。`identify` 是 Clarity 唯一用业务侧数据主动构造身份的入口，会把跨会话录制合并到一个人身上；本站无账号体系，任何 `identify` 调用都必然凭空造身份。它还会改变 Clarity 的会话切分与去重规则，直接破坏「GA4 : Clarity 比值 = GA4 可达率」这一诊断口径。
+- **参数与标签白名单**：事件参数键 MUST 限定为 slug 类字段（`slug` / `slider` / `to`）；`clarity('set')` 的标签值 MUST 属于非个人标识白名单（当前仅 `slug`）。这一条覆盖 GA4 的任意键值参数，是删除笼统承诺后的唯一兜底，因此它是该 requirement 的主断言而非附列场景。
+- **不读取第三方 cookie**：业务代码 MUST NOT 读取 `_clck` / `_clsk` / `_ga` / `HMACCOUNT` / `Hm_lvt_*`，MUST NOT 将其拼入事件参数。
+
+供应商在客户端自行写入的匿名 cookie 属供应商行为，本条不再论证其正当性——因为「我们不产生标识」这个需要辩护的前提已被删除。
 
 ### 5. 收藏与回访用 `localStorage`，key 前缀 `ld:`，版本化
 
@@ -114,12 +134,15 @@ navigator.share({ title, url }) -> 失败/不支持 -> navigator.clipboard.write
 - **[原理区下沉损害「先读后玩」]** 用户现在必须滚动才能看到讲解 → 用 `extra` 首块加一行「原理讲解 ↓」锚点提示，并在 `KpiBar` 下方留出视觉引导；若数据证明讲解区阅读率大幅下降，再考虑折叠方案。
 - **[首屏 120px 阈值过严]** 面包屑 + 标题 + 描述 2 行 + 内边距 ≈ 110–130px，可能个别路由踩线 → 阈值设为常量，先在真实路由上实测再定，若必须放宽则同步改 spec 而不是偷偷放宽断言。
 - **[埋点事件名与 GA4 报告口径]** `tir_reached` 只对光学演示有意义 → 事件绑定按演示能力注册，而非全局注册，避免无关页面产生空事件。
-- **[双端口径不可相加]** GA4 与百度统计的会话、访客定义不同，两端事件数不能直接相加或互为真值 → 只按「事件名 + slug」比对相对趋势，绝对量各看各端；两端同事件数比值可作为覆盖度参考。
-- **[百度统计需域名与安装检查]** siteid 已确认（`dbcf7bb635e68cc45a1013631b07a660`），但站点列表里的域名需核对为 `learn.letsdoit.today`，且代码安装检查必须等线上部署后才能通过（本地因守卫不加载 `hm.js`，检查必然失败，属预期）→ 域名仅影响站点标识与安装检查，不影响上报。
-- **[早到事件丢失]** `hm.js` 异步加载完成前 `_hmt` 若为 `undefined`，首屏交互事件被丢弃 → 用队列先行解决（守卫外初始化空数组），`analytics.ts` 以「是数组就 push」判空。
-- **[队列无界增长]** `hm.js` 被拦截插件永久屏蔽时 `_hmt` 持续累积 → 上限 20 条、超出丢最旧；本地因域名守卫不 push，不会增长。
-- **[百度统计写入持久匿名 cookie]** 与原始隐私条款冲突 → 已按「不主动上报」重新定义 spec，并加入「业务代码不读取 `HMACCOUNT` / `Hm_lvt_*` / `_ga`」的可验证场景；若后续要求严格无 cookie，可替换为自托管端点而不改 `track()` 调用点。
-- **[仍非全量数据]** 百度统计可达性更好但仍会被广告拦截插件屏蔽 → 用两端比值判断覆盖度，避免把任一端当作真值。
+- **[三端口径不可相加]** GA4、Clarity 与百度统计的会话、访客定义各不相同，事件数不能相加，也不能与百度 PV 相比 → 事件级只按「事件名 + slug」比对 GA4 与 Clarity 的相对趋势，百度只做访问量级校验。
+- **[GA4 : Clarity 比值的语义]** 两端都境外，但 Clarity 国内未被阻断、GA4 常被阻断 → 该比值应读作「GA4 的丢失率」而非「两端覆盖度对比」；比值稳定说明 GA4 可达率稳定，比值升高说明更多访客只能被 Clarity 记录。
+- **[会话标签被覆盖]** Clarity 标签是会话级、后写覆盖前写，一次浏览切多个 demo 时只剩最后一个 → 明确 Clarity 不承担「每个 demo 各触发多少次」的计数职责，该口径以 GA4 为唯一真值，并写进 spec 避免误读。
+- **[`hub_click` 的 to 无标签可放]** 只有一个 `slug` 键 → `hub_click` 在 Clarity 只发事件名，from/to 明细只走 GA4，不为单个事件增加标签键。
+- **[百度统计需域名与安装检查]** siteid 已确认（`dbcf7bb635e68cc45a1013631b07a660`），但站点列表里的域名需核对为 `learn.letsdoit.today`，代码安装检查须等线上部署后才能通过 → 只影响百度 PV 的站点标识与安装检查，不再影响事件验证。
+- **[队列无界增长]** Clarity 桩被拦截插件永久屏蔽时 `clarity.q` 持续累积 → 上限 20 条、超出丢最旧；本地因域名守卫不建桩，不会增长。
+- **[禁止 `identify` 会挡住未来的登录功能]** 若将来引入账号与跨设备进度，本禁令会与需求冲突 → 那是它该做的事：逼出一次显式 spec 修订（补同意流程、改留存条款、重算比值口径），而不是让代码先漂移、文档后追认。
+- **[仍非全量数据]** Clarity 可达性优于 GA4，但仍会被广告拦截插件屏蔽 → 用 GA4 : Clarity 比值读出 GA4 丢失率，不把任一端当作真值。
+- **[Clarity 官方限制未核实]** 事件名字符上限、每会话标签键数量、自定义事件是否需在面板预先注册，均未能从官方文档确认（多轮抓取失败）→ 实现前人工核对一次 [Clarity API 文档](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-api)；方案只用一个 `slug` 标签键，即便键数上限很小也不受影响。
 - **[localStorage 不可用]** 隐私模式或配额满 → 全部读取与写入包在 try/catch，功能降级为「当前会话内可用」，界面不报错。
 - **[与 acquisition change 冲突]** 两者都改 `DemoPage.tsx`、`Layout.tsx` → 串行落地，本 change 先行。
 - **[收藏/分享增加交互面]** 按钮可能挤占页头 → 入口放在 `extra` 或侧栏底部，不进入首屏关键路径。
@@ -127,9 +150,9 @@ navigator.share({ title, url }) -> 失败/不支持 -> navigator.clipboard.write
 ## Migration Plan
 
 1. 布局：原理区下沉 + 页头压缩 + `KpiBar` 移动端两行，`verify:layout` 断言化并跑通。
-2. 埋点：`index.html` 在域名守卫内内联 `hm.js?dbcf7bb635e68cc45a1013631b07a660`、`analytics.ts` 双端适配器 + 四个事件，确认本地与预渲染零请求。
+2. 埋点：`analytics.ts` 改为三端适配器（GA4 全参数 / Clarity 事件名 + `slug` 标签 / 百度不参与），`_hmt` 推送与队列上限迁移到 `clarity.q`，四个事件不变；确认本地与预渲染对 `googletagmanager.com`、`clarity.ms`、`hm.baidu.com` 的请求行为符合预期。
 3. 回访：`bookmarks.ts` + `RevisitBar` + 分享三层回退。
-4. 更新 `ROADMAP.md` 第 7.3 节的落地状态。
+4. 更新 `ROADMAP.md` 第 7.3 节的落地状态与基线口径。
 
 回滚：三步互相独立，任一步可通过移除对应组件与 `extra` 插入点回滚；`index.html` 的 GA/Clarity 守卫不变。
 

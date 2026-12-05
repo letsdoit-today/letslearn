@@ -9,20 +9,22 @@
 - [x] 1.5 `scripts/verify-layout.mjs`：把 `measureFirstScreen` 结果接入 `failures`；桌面 1366×768 断言 `fullyVisible && top <= 120`，移动 390×844 断言 `visibleRatio >= 0.6`，阈值提为文件顶部常量
 - [x] 1.6 在全部 30 个路由上实测 `verify:layout`，记录仍踩线路由并逐页修正
 
-## 2. 交互埋点（双写 GA4 + 百度统计）
+## 2. 交互埋点（三端分工：GA4 事件真值 + Clarity 可达性参照 + 百度仅 PV）
 
-- [ ] 2.1 前置：在「管理 → 网站列表」中定位 siteid `dbcf7bb635e68cc45a1013631b07a660` 的站点，核对域名是否为 `learn.letsdoit.today`；若不是则在站点行内「修改」而不是新建（新建会生成新 siteid）。注意百度统计没有「允许域名」拦截开关，域名只影响站点标识与代码安装检查
-- [x] 2.2 修改 `index.html`：在守卫**之外**先执行 `window._hmt = window._hmt || []`（与第 68 行无条件建 `dataLayer` 同一范式），在 `location.hostname === 'learn.letsdoit.today'` 守卫**之内**内联加载 `https://hm.baidu.com/hm.js?dbcf7bb635e68cc45a1013631b07a660`；siteid 不引入 TS 常量（静态 HTML 无法 import TS，且该值与 GA ID 同属公开可见配置）
-- [x] 2.3 新增 `src/lib/analytics.ts` 的 `track(name, params)`：先做域名守卫，再对两端各自判空上报——端 A 判 `typeof gtag === 'function'`，端 B 判 `Array.isArray(window._hmt)`（**不是**等 `hm.js` 加载完才 push，否则首屏早到事件会被丢弃）；任一端缺失时静默跳过且不抛错
-- [x] 2.4 `_hmt` 队列设上限 20 条，超出丢弃最旧，避免 `hm.js` 被永久拦截时数组无界增长
-- [x] 2.5 百度统计侧映射为 `_trackEvent(事件名, slug, label)`：label 承载滑块标识或 `来源:目标`，超长截断但保留 slug；确认两端事件名与 slug 逐字一致
+- [ ] 2.1 前置：核对百度站点列表中的域名是否为 `learn.letsdoit.today`（仅影响 PV 站点标识与代码安装检查，不影响事件验证）；确认 Clarity project id `zj81ic7h4z` 的桩与脚本已在 `index.html` 守卫内
+- [x] 2.2 `index.html` 保留百度 `hm.js`（`dbcf7bb635e68cc45a1013631b07a660`）作为页面级 PV（已就绪）；已移除 `window._hmt = window._hmt || []` 的队列先行初始化——页面代码不再向 `_hmt` push，`hm.js` 自行管理队列
+- [x] 2.3 改写 `src/lib/analytics.ts` 的 `track(name, params)`：域名守卫后对两端各自判空——端 A 判 `typeof gtag === 'function'` 并带全部参数；端 B 判 `typeof window.clarity === 'function'`，先 `clarity('set','slug',slug)` 再 `clarity('event',name)`；任一端缺失时静默跳过且不抛错
+- [x] 2.4 队列上限从 `_hmt` 迁移到 `clarity.q`：保留 `Array.isArray` 判断（`clarity.q` 首次调用前是 `undefined`），上限 20 条、超出丢最旧
+- [x] 2.5 Clarity 侧只发事件名、slug 走会话级标签：`setSlugTag` 用模块级 `taggedSlug` 去重，先 set 后 event；确认 GA4 与 Clarity 事件名逐字一致，不生成 `slider_change_<slug>` 派生名，`hub_click` 的 from/to 只走 GA4
 - [x] 2.6 新增 `src/hooks/useEngagementEvents.ts`：`slider_change`（拖动结束触发一次）、`play_click`、`tir_reached`（会话内 Set 去重）、`hub_click`（来源与目标 slug）
 - [x] 2.7 `tir_reached` 仅在具备全反射判定的光学演示注册，避免无关页面产生空事件
-- [x] 2.8 事件参数只含 slug 类字段，确认无 `user_id` / `client_id` / `session_id` 等标识；确认 `analytics.ts` 与全部调用点均不读取 `HMACCOUNT` / `Hm_lvt_*` / `_ga`
-- [x] 2.9 在本地 `localhost` 与 `npm run build:prerender` 下确认网络面板对 `googletagmanager.com` 与 `hm.baidu.com` 零请求，且静态 HTML 未新增脚本标签
-- [x] 2.10 模拟 `hm.baidu.com` 被拦截或超时，确认 GA4 仍收到事件、页面无报错、滑块交互不受影响，且 `_hmt` 队列不超过 20 条
-- [ ] 2.11 线上部署完成后，在百度后台对该站点执行「代码安装检查」（目标 URL 填 `https://learn.letsdoit.today/`），确认通过
-- [ ] 2.12 线上验证 4 个事件同时出现在 GA4 实时报告与百度统计事件分析报告（百度侧有数小时级延迟，可先用「实时访客」确认连通）
+- [x] 2.8 隐私验收：`grep -r "identify" src/ index.html` 为空；事件参数键只含 `slug` / `slider` / `to`；`clarity('set')` 唯一标签键为 `slug`；`analytics.ts` 与调用点不读取 `_clck` / `_clsk` / `_ga` / `HMACCOUNT` / `Hm_lvt_*`
+- [ ] 2.9 本地 `localhost` 与 `npm run build:prerender` 下确认对 `googletagmanager.com`、`clarity.ms`、`hm.baidu.com` 零请求，且静态 HTML 未新增脚本标签
+- [ ] 2.10 模拟 `clarity.ms` 被拦截或超时，确认 GA4 仍收到事件、页面无报错、交互不受影响，且 `clarity.q` 不超过 20 条；再模拟 `hm.baidu.com` 被拦截，确认两端事件均不受影响
+- [x] 2.11 确认 `src/lib/analytics.ts` 与 `index.html` 中不存在 `_trackEvent` 调用（百度免费版已不支持自定义事件）
+- [ ] 2.12 线上验证 4 个事件出现在 GA4 实时报告与 Clarity Events 面板，且 Clarity 会话带 `slug` 标签；百度侧只新增页面访问记录、不新增事件
+- [ ] 2.13 实现前人工核对 Clarity 官方 API 文档（事件名字符上限、每会话标签键数量、自定义事件是否需面板预注册）；本次只用一个 `slug` 标签键，即便键数上限很小也不受影响
+- [ ] 2.14 线上部署后确认百度统计 PV 仍在增长：已移除 `window._hmt = window._hmt || []`，改由 `hm.js` 自行建队列，若发现 PV 归零则恢复该行（不影响 GA4 / Clarity 事件链路）
 
 ## 3. 回访机制
 
@@ -40,4 +42,4 @@
 - [x] 4.3 `npm run verify:layout` 全路由通过（含新增首屏断言）
 - [x] 4.4 `npm run build:prerender` 通过，确认预渲染产物与埋点、收藏功能无相互干扰
 - [x] 4.5 在隐私模式（localStorage 不可用）下验证收藏与最近浏览不报错、不弹窗
-- [ ] 4.6 记录两端同一事件的计数比值作为覆盖度基线，写入 `ROADMAP.md` 第 7.3 节，说明绝对值不可相加、只按「事件名 + slug」比对趋势（口径与空表已写入，实测值需线上流量满 7 天后回填）
+- [ ] 4.6 记录 `GA4 : Clarity` 同一事件的计数比值作为 GA4 可达率基线，写入 `ROADMAP.md` 第 7.3 节，说明比值读作「GA4 丢失率」、绝对值不可相加、只按「事件名 + slug」比对趋势；百度 PV 单列作访问量级参考，不可与事件数相比（口径与空表已写入，实测值需线上流量满 7 天后回填）

@@ -455,20 +455,25 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 
 ### 7.3 剩余项（按优先级）
 
-已随 change `improve-demo-retention` 落地、不再排期的三项：首屏折叠（原理区下沉 + 页头压缩，断言进 `verify:layout`）、交互埋点（`slider_change` / `play_click` / `tir_reached` / `hub_click`，GA4 + 百度统计双写）、移动端 KPI 高度（窄屏两行网格）。
+已随 change `improve-demo-retention` 落地、不再排期的三项：首屏折叠（原理区下沉 + 页头压缩，断言进 `verify:layout`）、交互埋点（`slider_change` / `play_click` / `tir_reached` / `hub_click`，GA4 事件真值 + Clarity 可达性参照 + 百度仅页面级 PV）、移动端 KPI 高度（窄屏两行网格）。
 
-双端计数基线记录方式（待线上部署满 7 天后填入实测值）：
+三端计数基线记录方式（待线上部署满 7 天后填入实测值）：
 
-- 两端绝对值不可相加，也不能直接相减：GA4 与百度统计的采样、去重与会话切分规则不同，同一用户在两端的计数天然不一致。
-- 唯一可用的比对口径是「同一事件名 + 同一 slug」的**比值**，例如 `baidu(slider_change, air-water-refraction) / ga4(slider_change, air-water-refraction)`；比值长期稳定在某个区间即视为两端覆盖一致，比值突变说明一端被拦截或代码安装失效。
+- 三端绝对值不可相加，也不能直接相减：GA4、Clarity 与百度统计的采样、去重与会话切分规则不同，同一用户在三端的计数天然不一致；百度的 PV 更不能与任何事件数相比。
+- 唯一可用的事件级比对口径是「同一事件名 + 同一 slug」的 **GA4 : Clarity 比值**，例如 `clarity(slider_change) / ga4(slider_change)`（Clarity 侧 slug 取自会话标签，不保证与 GA4 逐事件对齐）。两端都境外，但 Clarity 国内未被阻断、GA4 常被阻断，因此该比值应读作 **GA4 的可达率 / 丢失率**，而非「两端覆盖度对比」：比值稳定说明 GA4 可达率稳定，比值升高说明更多访客只能被 Clarity 记录。
+- 百度统计只作访问量级参考，单列记录 PV/UV，不与事件数相比。
 - 基线表按事件逐行填写，每行只记比值与样本量（两端各自的事件计数），不记「合计」。
 
-| 事件名 | slug 口径 | GA4 计数 | 百度计数 | 比值（百/GA） | 记录日期 |
+| 事件名 | slug 口径 | GA4 计数 | Clarity 计数 | 比值（Clarity/GA4） | 记录日期 |
 | --- | --- | --- | --- | --- | --- |
-| `slider_change` | 按 demo slug | 待填 | 待填 | 待填 | 待填 |
-| `play_click` | 按 demo slug | 待填 | 待填 | 待填 | 待填 |
+| `slider_change` | GA4 按 demo slug；Clarity 按会话标签 | 待填 | 待填 | 待填 | 待填 |
+| `play_click` | 同上 | 待填 | 待填 | 待填 | 待填 |
 | `tir_reached` | 仅光学演示 | 待填 | 待填 | 待填 | 待填 |
-| `hub_click` | 来源 → 目标 | 待填 | 待填 | 待填 | 待填 |
+| `hub_click` | GA4 记来源 → 目标；Clarity 只记事件名 | 待填 | 待填 | 待填 | 待填 |
+
+| 指标 | 口径 | 数值 | 记录日期 |
+| --- | --- | --- | --- |
+| 百度统计 PV | 全站页面浏览，仅作访问量级参考 | 待填 | 待填 |
 
 | 优先级 | 议题 | 现状与依据 | 建议做法 | 建议 change |
 | --- | --- | --- | --- | --- |

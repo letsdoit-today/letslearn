@@ -1,51 +1,48 @@
+type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[] };
+
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    clarity?: ClarityFn;
   }
 }
 
 const PROD_HOST = 'learn.letsdoit.today';
-const HMT_QUEUE_LIMIT = 20;
-const LABEL_MAX_LENGTH = 60;
+const CLARITY_QUEUE_LIMIT = 20;
 
 export type TrackParams = Record<string, string | number | undefined>;
 
-type HmtQueue = { push?: (command: unknown[]) => void };
+let taggedSlug: string | null = null;
 
 function isProdHost(): boolean {
   return typeof window !== 'undefined' && window.location.hostname === PROD_HOST;
 }
 
-function readHmt(): HmtQueue | null {
-  const hmt = (window as unknown as { _hmt?: unknown })._hmt;
-  if (!hmt || typeof (hmt as HmtQueue).push !== 'function') return null;
-  return hmt as HmtQueue;
+function capQueue(clarity: ClarityFn): void {
+  const q = clarity.q;
+  if (!Array.isArray(q) || q.length <= CLARITY_QUEUE_LIMIT) return;
+  q.splice(0, q.length - CLARITY_QUEUE_LIMIT);
 }
 
-function capQueue(): void {
-  const hmt = (window as unknown as { _hmt?: unknown })._hmt;
-  if (!Array.isArray(hmt) || hmt.length <= HMT_QUEUE_LIMIT) return;
-  hmt.splice(0, hmt.length - HMT_QUEUE_LIMIT);
-}
-
-function toLabel(slug: string, detail?: string): string {
-  const raw = detail ? `${slug}:${detail}` : slug;
-  return raw.length > LABEL_MAX_LENGTH ? raw.slice(0, LABEL_MAX_LENGTH) : raw;
+function setSlugTag(clarity: ClarityFn, slug: string): void {
+  if (!slug || taggedSlug === slug) return;
+  clarity('set', 'slug', slug);
+  taggedSlug = slug;
+  capQueue(clarity);
 }
 
 export function track(name: string, params: TrackParams = {}): void {
   if (!isProdHost()) return;
 
-  const slug = typeof params.slug === 'string' ? params.slug : '';
-  const detail = typeof params.slider === 'string' ? params.slider : typeof params.to === 'string' ? params.to : undefined;
-
   if (typeof window.gtag === 'function') {
     window.gtag('event', name, params);
   }
 
-  const hmt = readHmt();
-  if (hmt?.push) {
-    hmt.push(['_trackEvent', name, slug, toLabel(slug, detail)]);
-    capQueue();
-  }
+  const clarity = window.clarity;
+  if (typeof clarity !== 'function') return;
+
+  const slug = typeof params.slug === 'string' ? params.slug : '';
+  setSlugTag(clarity, slug);
+  clarity('event', name);
+  capQueue(clarity);
 }
