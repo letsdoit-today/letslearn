@@ -4,6 +4,7 @@ import { pathToFileURL } from 'url';
 
 import { rootDir, SITE_URL, readDemos } from './demo-sources.js';
 import { allUrls } from './seo-targets.js';
+import { collectPapers } from './lib/questions.js';
 import { discoverKey } from './indexnow.js';
 
 const CONTENT_DIR = path.join(rootDir, 'src', 'lib', 'content');
@@ -34,7 +35,6 @@ function contentText(content) {
   return [
     content.intro,
     ...content.sections.map((section) => `${section.heading}${section.body}`),
-    `${content.example.question}${content.example.answer}`,
     ...content.misconceptions,
     ...content.faq.map((item) => `${item.question}${item.answer}`),
   ].join('');
@@ -57,6 +57,7 @@ export function runChecks({
 } = {}) {
   const errors = [];
   const passes = [];
+  const warnings = [];
 
   const check = (condition, passMessage, errorMessage) => {
     if (condition) passes.push(passMessage);
@@ -102,6 +103,14 @@ export function runChecks({
       `推送集合中存在域名或写法异常的 URL:\n${badExpected.map((url) => `    - ${url}`).join('\n')}`,
     );
 
+    // 打印页与 PDF 是给人下载的，不应进入索引集合
+    const forbidden = actual.filter((url) => /\/print\/|\.pdf$/i.test(url));
+    check(
+      forbidden.length === 0,
+      'sitemap 未收录打印路由与 PDF 直链',
+      `sitemap 中出现不应索引的打印/PDF 地址:\n${forbidden.map((url) => `    - ${url}`).join('\n')}`,
+    );
+
     const missing = expected.filter((url) => !actual.includes(url));
     const extra = actual.filter((url) => !expected.includes(url));
     if (missing.length || extra.length) {
@@ -112,6 +121,16 @@ export function runChecks({
       return;
     }
     passes.push(`推送集合与 sitemap.xml 一致（${actual.length} 条 URL）`);
+  };
+
+  const checkPaperGuards = () => {
+    const { papers, errors: sourceErrors, warnings: sourceWarnings } = collectPapers();
+    for (const message of sourceWarnings) warnings.push(message);
+    check(
+      sourceErrors.length === 0,
+      `题目源校验通过（${papers.length} 份试卷，单卷题量 ≥ 5，卷间重合度 ≤ 50%）`,
+      `题目源校验未通过:\n${sourceErrors.map((message) => `    - ${message}`).join('\n')}`,
+    );
   };
 
   const checkContentDepth = () => {
@@ -208,15 +227,17 @@ export function runChecks({
   checkKeyFile();
   checkBaiduVerifyFile();
   checkUrlSet();
+  checkPaperGuards();
   checkContentDepth();
   checkFaqJsonLd();
 
-  return { passes, errors };
+  return { passes, errors, warnings };
 }
 
 function main() {
-  const { passes, errors } = runChecks();
+  const { passes, errors, warnings } = runChecks();
   for (const message of passes) console.log(`✓ ${message}`);
+  for (const message of warnings) console.log(`⚠ ${message}`);
   for (const message of errors) console.error(`✗ ${message}`);
   if (errors.length) process.exit(1);
   console.log('✓ 搜索引擎推送配置校验通过（未发起任何网络请求）');

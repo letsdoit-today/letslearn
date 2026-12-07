@@ -9,7 +9,7 @@ export interface PrincipleCardProps {
 export function PrincipleCard({ title, children, variant = 'blue' }: PrincipleCardProps) {
   if (variant === 'slate') {
     return (
-      <div className="bg-muted p-3 rounded">
+      <div className="bg-muted p-3 rounded-md border border-border/70">
         <h4 className="text-primary font-bold mb-1 text-sm">{title}</h4>
         <p className="text-xs text-muted-foreground leading-relaxed">{children}</p>
       </div>

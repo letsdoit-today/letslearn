@@ -4,6 +4,7 @@ import { execFileSync } from 'child_process';
 
 import { rootDir, SITE_URL, HOME_PATHS, readDemos, resolveDemoSources } from './demo-sources.js';
 import { deriveHubs, hubSourcePaths, hubUrl } from './lib/hubs.js';
+import { collectPapers } from './lib/questions.js';
 
 const sitemapPath = path.join(rootDir, 'public', 'sitemap.xml');
 
@@ -26,7 +27,7 @@ function gitLastCommit(paths) {
   }
 }
 
-function buildSitemap(demos, sources, hubs) {
+function buildSitemap(demos, sources, hubs, papers) {
   const routes = [{ loc: `${SITE_URL}/`, lastmod: gitLastCommit(HOME_PATHS) }];
   for (const demo of demos) {
     const normalized = demo.path.replace(/^\/+|\/+$/g, '');
@@ -42,6 +43,13 @@ function buildSitemap(demos, sources, hubs) {
     routes.push({
       loc: hubUrl(hub.slug),
       lastmod: gitLastCommit(hubSourcePaths(hub, sources)),
+    });
+  }
+  // 试卷页的 lastmod 跟随题目源目录，题目增删改都会刷新对应卷的时间
+  for (const paper of papers) {
+    routes.push({
+      loc: `${SITE_URL}/papers/${paper.slug}/`,
+      lastmod: gitLastCommit([`src/questions/${paper.slug}`]),
     });
   }
 
@@ -74,8 +82,9 @@ function main() {
   const demos = readDemos();
   const sources = resolveDemoSources();
   const hubs = deriveHubs();
-  const content = buildSitemap(demos, sources, hubs);
-  const total = demos.length + hubs.length + 1;
+  const papers = collectPapers().papers;
+  const content = buildSitemap(demos, sources, hubs, papers);
+  const total = demos.length + hubs.length + papers.length + 1;
 
   if (isCheck) {
     if (!fs.existsSync(sitemapPath)) {
@@ -84,14 +93,14 @@ function main() {
     }
     const existing = fs.readFileSync(sitemapPath, 'utf-8');
     if (existing === content) {
-      console.log(`✓ sitemap.xml 与 demos.json 一致（${total} 条 URL）`);
+      console.log(`✓ sitemap.xml 与 demos.json / 试卷集合一致（${total} 条 URL）`);
       return;
     }
     const expectedLocs = extractLocs(content);
     const actualLocs = extractLocs(existing);
     const missing = expectedLocs.filter((loc) => !actualLocs.includes(loc));
     const extra = actualLocs.filter((loc) => !expectedLocs.includes(loc));
-    console.error('✗ sitemap.xml 与 demos.json 不一致');
+    console.error('✗ sitemap.xml 与 demos.json / 试卷集合不一致');
     if (missing.length) console.error(`  缺少条目:\n${missing.map((loc) => `    - ${loc}`).join('\n')}`);
     if (extra.length) console.error(`  多余条目:\n${extra.map((loc) => `    + ${loc}`).join('\n')}`);
     if (!missing.length && !extra.length) console.error('  URL 集合一致，但 lastmod 或格式存在差异');

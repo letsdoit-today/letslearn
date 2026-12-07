@@ -89,6 +89,9 @@ web_modules/
 .nuxt
 dist
 
+# 题目编译产物（由 scripts/gen-questions.js 生成）
+src/generated/
+
 # Gatsby files
 .cache/
 # Comment in the public line in if your project uses Gatsby and not Next.js

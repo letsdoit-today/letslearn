@@ -35,6 +35,8 @@ import BalancingEquations from './demos/BalancingEquations';
 import AcidBasePh from './demos/AcidBasePh';
 import MetalActivity from './demos/MetalActivity';
 import ParticleModel from './demos/ParticleModel';
+import { PaperPage } from './components/paper/PaperPage';
+import { PaperPrintPage } from './components/paper/PaperPrintPage';
 import Demos from './lib/Meta';
 
 const demoComponents: Record<string, ComponentType> = {
@@ -73,20 +75,30 @@ const demoComponents: Record<string, ComponentType> = {
 
 function App() {
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        {hubs.map((hub) => (
-          <Route key={hub.slug} path={hub.path} element={<TopicHub hub={hub} />} />
-        ))}
-        {Demos.map((demo) => {
-          const Component = demoComponents[demo.slug];
-          return Component ? (
-            <Route key={demo.slug} path={demo.path} element={<Component />} />
-          ) : null;
-        })}
-      </Routes>
-    </Layout>
+    <Routes>
+      {/* 打印视图不带站点外壳，直接渲染试卷本体 */}
+      <Route path="/papers/:slug/print/" element={<PaperPrintPage />} />
+      <Route
+        path="*"
+        element={
+          <Layout>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/papers/:slug/" element={<PaperPage />} />
+              {hubs.map((hub) => (
+                <Route key={hub.slug} path={hub.path} element={<TopicHub hub={hub} />} />
+              ))}
+              {Demos.map((demo) => {
+                const Component = demoComponents[demo.slug];
+                return Component ? (
+                  <Route key={demo.slug} path={demo.path} element={<Component />} />
+                ) : null;
+              })}
+            </Routes>
+          </Layout>
+        }
+      />
+    </Routes>
   );
 }
 

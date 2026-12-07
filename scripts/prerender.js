@@ -5,6 +5,7 @@ import { exec, spawn } from 'child_process';
 import { promisify } from 'util';
 
 import { deriveHubs } from './lib/hubs.js';
+import { collectPapers } from './lib/questions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,10 +18,20 @@ const BASE_URL = `http://localhost:${PORT}`;
 const demosPath = path.join(__dirname, '..', 'src', 'lib', 'demos.json');
 const demos = JSON.parse(fs.readFileSync(demosPath, 'utf-8'));
 const hubs = deriveHubs();
+const { papers, errors: paperErrors } = collectPapers();
+// 题目校验失败不阻断预渲染：跳过不合法试卷的页面与 PDF，其余路由照常产出。
+// 严格的发布门禁由 seo:check 承担。
+if (paperErrors.length > 0) {
+  console.warn('⚠️  题目源校验未通过（已跳过相关试卷页面与 PDF，预渲染继续）：');
+  for (const message of paperErrors) console.warn(`  - ${message}`);
+}
 const routes = [
   { path: '/' },
   ...demos.map((demo) => ({ path: demo.path })),
   ...hubs.map((hub) => ({ path: `/topic/${hub.slug}/` })),
+  ...papers.map((paper) => ({ path: paper.path })),
+  // 打印路由同时产出 PDF，路径与网页版同源，避免两套渲染口径
+  ...papers.map((paper) => ({ path: paper.printPath, pdf: `papers/${paper.slug}.pdf` })),
 ];
 
 // 輪詢端口直到服務器就緒（替代固定 sleep）
@@ -86,6 +97,7 @@ async function prerenderPages() {
     });
 
     const page = await browser.newPage();
+    const failures = [];
 
     for (const route of routes) {
       try {
@@ -102,6 +114,21 @@ async function prerenderPages() {
           () => window.__PRERENDER_READY__ === true,
           { timeout: 15000 }
         );
+
+        // 字体与图片就绪后再取快照：PDF 依赖字体度量，缺字会直接变成方框
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await Promise.all(
+            Array.from(document.images).map((img) =>
+              img.complete
+                ? null
+                : new Promise((resolve) => {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                  })
+            )
+          );
+        });
 
         // 获取渲染后的HTML内容
         const content = await page.evaluate(() => {
@@ -125,16 +152,43 @@ async function prerenderPages() {
         fs.writeFileSync(filePath, content);
         console.log(`✅ 生成: ${filename}`);
 
+        // 打印路由复用同一页面快照直接导出 PDF，口径与打印视图完全一致
+        if (route.pdf) {
+          const pdfPath = path.join(__dirname, '..', 'dist', route.pdf);
+          fs.mkdirSync(path.dirname(pdfPath), { recursive: true });
+          await page.pdf({
+            path: pdfPath,
+            format: 'A4',
+            printBackground: true,
+            margin: { top: '20mm', right: '20mm', bottom: '20mm', left: '20mm' },
+            displayHeaderFooter: true,
+            headerTemplate: '<div></div>',
+            footerTemplate:
+              '<div style="width:100%;padding:0 20mm;font-size:9px;color:#333;text-align:right;">' +
+              '第 <span class="pageNumber"></span> 页 / 共 <span class="totalPages"></span> 页</div>',
+          });
+          console.log(`✅ 生成: ${route.pdf}`);
+        }
+
       } catch (error) {
         console.error(`❌ 渲染 ${route.path} 时出错:`, error.message);
+        failures.push({ path: route.path, message: error.message });
       }
     }
 
     await browser.close();
+
+    // 单卷失败不阻断其余卷，但整体构建必须失败并指出具体路由
+    if (failures.length > 0) {
+      throw new Error(
+        `${failures.length} 个路由渲染失败:\n${failures.map((item) => `  - ${item.path}: ${item.message}`).join('\n')}`
+      );
+    }
     console.log('🎉 预渲染完成！');
 
   } catch (error) {
     console.error('❌ 预渲染过程出错:', error);
+    process.exitCode = 1;
   } finally {
     // 关闭服务器（跨平台：Windows 用 taskkill，POSIX 用负 PID 杀掉进程组）
     if (serverProcess && serverProcess.pid) {

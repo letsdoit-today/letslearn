@@ -43,7 +43,6 @@ export type DemoFaq = {
 export type DemoContent = {
   intro: string;
   sections: DemoSection[];
-  example: { question: string; answer: string };
   misconceptions: string[];
   faq: DemoFaq[];
 };

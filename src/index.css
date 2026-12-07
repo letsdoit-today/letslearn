@@ -57,3 +57,126 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* 试卷富文本：编译产物自带 <p>，统一收窄段落间距 */
+.paper-rich p {
+  margin: 0;
+}
+.paper-rich p + p {
+  margin-top: 0.35rem;
+}
+
+/* 填空题行内空白：宽度由题目 frontmatter 以毫米注入，基线对齐 */
+.blank {
+  display: inline-block;
+  height: 1em;
+  vertical-align: baseline;
+  border-bottom: 1px solid currentColor;
+}
+
+/* 卷首身份标记栏的书写下划线 */
+.paper-identity-blank {
+  display: inline-block;
+  width: 30mm;
+  border-bottom: 1px solid currentColor;
+}
+
+/* 解答题纵向书写区：用真实行元素 + 边框绘制横线，关闭背景图形后仍可见 */
+.write-lines {
+  break-inside: auto;
+}
+.write-line {
+  height: 9mm;
+  border-bottom: 1px solid #b6b6b6;
+  break-inside: avoid;
+}
+
+/* 题干块整体不跨页，并避免与后续内容被分页拆开 */
+.paper-question-keep {
+  break-inside: avoid;
+  break-after: avoid;
+}
+.paper-figure {
+  break-inside: avoid;
+}
+
+/* 打印视图外壳：屏幕上按 A4 纸宽预览，打印时交给 @page 控制 */
+.paper-print-root {
+  min-height: 100dvh;
+  background: #e5e7eb;
+  padding: 16px 12px 32px;
+}
+.paper-print-sheet {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #111111;
+  padding: 20mm;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.print-toolbar {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px 12px;
+}
+
+/* 打印产物统一按 A4 与 20mm 页边距输出，浏览器打印与 PDF 导出保持一致 */
+@page {
+  size: A4;
+  margin: 20mm;
+}
+
+@media print {
+  :root,
+  .dark {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 25%;
+    --border: 0 0% 75%;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print,
+  .print-toolbar {
+    display: none !important;
+  }
+
+  .paper-print-root {
+    background: #ffffff;
+    padding: 0;
+    min-height: auto;
+  }
+  .paper-print-sheet {
+    width: auto;
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .katex,
+  .katex-display {
+    break-inside: avoid;
+  }
+}
