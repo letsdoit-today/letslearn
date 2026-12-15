@@ -21,7 +21,7 @@ import {
 } from '@/components/demo/PracticeCard';
 import { contentSlugs, getDemoContent } from '@/lib/content';
 import { useEngagementEvents } from '@/hooks/useEngagementEvents';
-import { getHubByTopic } from '@/lib/hubs';
+import { getHubByTopicSlug } from '@/lib/hubs';
 import { getRelatedDemos } from '@/lib/relatedDemos';
 import { getPaperIndexEntry, type PaperIndexEntry } from '@/lib/questions';
 import Demos from '@/lib/Meta';
@@ -101,7 +101,7 @@ export function DemoPage({
   const content = hasContent ? getDemoContent(slug) : null;
 
   const current = Demos.find((demo) => demo.slug === slug);
-  const hub = getHubByTopic(current?.topic);
+  const hub = getHubByTopicSlug(current?.topicSlug);
   const related = getRelatedDemos(slug);
   const paper = getPaperIndexEntry(slug);
 
@@ -135,6 +135,14 @@ export function DemoPage({
             <h1 className="text-xl font-semibold leading-tight tracking-tight xl:shrink-0 xl:whitespace-nowrap xl:leading-none">
               {title}
             </h1>
+            {current ? (
+              <span
+                data-demo-stage
+                className="shrink-0 self-start rounded-full border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary xl:self-center"
+              >
+                {current.stage}
+              </span>
+            ) : null}
             <CardDescription
               ref={descriptionRef}
               id="demo-description"

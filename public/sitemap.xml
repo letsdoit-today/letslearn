@@ -6,7 +6,7 @@
     xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
     <url>
         <loc>https://learn.letsdoit.today/</loc>
-        <lastmod>2026-12-05T10:39:51.000Z</lastmod>
+        <lastmod>2026-12-07T13:44:38.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -19,6 +19,11 @@
     <url>
         <loc>https://learn.letsdoit.today/friction-inclined-plane/</loc>
         <lastmod>2026-12-04T10:16:05.000Z</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/inclined-plane-force-analysis/</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -173,6 +178,11 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://learn.letsdoit.today/vt-graph/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://learn.letsdoit.today/balancing-equations/</loc>
         <lastmod>2026-12-02T16:01:21.000Z</lastmod>
         <changefreq>weekly</changefreq>
@@ -197,7 +207,38 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://learn.letsdoit.today/force-diagram/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/friction-factors/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/atmospheric-pressure/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/ice-melting-level/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/pressure-cutting/</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://learn.letsdoit.today/topic/mechanics/</loc>
+        <lastmod>2026-12-04T15:04:20.000Z</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://learn.letsdoit.today/topic/mechanics-senior/</loc>
         <lastmod>2026-12-04T15:04:20.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
@@ -216,11 +257,13 @@
     </url>
     <url>
         <loc>https://learn.letsdoit.today/papers/air-water-refraction/</loc>
+        <lastmod>2026-12-07T13:44:38.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://learn.letsdoit.today/papers/convex-lens/</loc>
+        <lastmod>2026-12-07T13:44:38.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>

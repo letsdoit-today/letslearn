@@ -15,6 +15,7 @@ import { palette, rgba } from '@/lib/palette';
 import {
   DEVICE_INFO,
   FORCE_MAX,
+  GROUP_SEGMENT_OPTIONS,
   HEIGHT_MAX,
   HEIGHT_MIN,
   HEIGHT_STEP,
@@ -58,7 +59,8 @@ const BAR_HEIGHT = 24;
 const VALUE_X = PANEL_LEFT + BAR_MAX_WIDTH + 8;
 const BAR_ROWS = [150, 200, 250, 300];
 
-const DEVICES: PulleyDevice[] = ['fixed', 'movable', 'group2', 'group4'];
+const DEVICES: PulleyDevice[] = ['fixed', 'movable', 'group2', 'group3', 'group4'];
+const GROUP_DEVICES: PulleyDevice[] = ['group2', 'group3', 'group4'];
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
@@ -87,6 +89,7 @@ interface Geometry {
   endY: number;
   endDir: 1 | -1;
   wheelYs: number[];
+  segMarks: [number, number][];
 }
 
 function deviceGeometry(device: PulleyDevice, hPx: number, sPx: number): Geometry {
@@ -101,6 +104,7 @@ function deviceGeometry(device: PulleyDevice, hPx: number, sPx: number): Geometr
       endY,
       endDir: 1,
       wheelYs: [150],
+      segMarks: [[314, (objTop + 150) / 2]],
     };
   }
   if (device === 'movable') {
@@ -114,6 +118,10 @@ function deviceGeometry(device: PulleyDevice, hPx: number, sPx: number): Geometr
       endY,
       endDir: -1,
       wheelYs: [pCY],
+      segMarks: [
+        [312, (90 + pCY) / 2],
+        [388, (pCY + endY) / 2],
+      ],
     };
   }
   if (device === 'group2') {
@@ -127,6 +135,28 @@ function deviceGeometry(device: PulleyDevice, hPx: number, sPx: number): Geometr
       endY,
       endDir: 1,
       wheelYs: [120, mCY],
+      segMarks: [
+        [322, (90 + mCY) / 2],
+        [378, (mCY + 120) / 2],
+      ],
+    };
+  }
+  if (device === 'group3') {
+    const mCY = 280 - hPx;
+    const endY = 190 + sPx;
+    return {
+      objCx: 334,
+      objTop: mCY + 34,
+      rope: `M306,90 L306,${mCY} A28,28 0 0 0 362,${mCY} L362,120 A28,28 0 0 1 418,120 L418,${endY} M390,90 L390,96`,
+      endX: 418,
+      endY,
+      endDir: 1,
+      wheelYs: [120, mCY],
+      segMarks: [
+        [306, (90 + mCY) / 2],
+        [362, (mCY + 120) / 2],
+        [418, (120 + endY) / 2],
+      ],
     };
   }
   const mCY = 280 - hPx;
@@ -143,6 +173,12 @@ function deviceGeometry(device: PulleyDevice, hPx: number, sPx: number): Geometr
     endY,
     endDir: 1,
     wheelYs: [120, 120, mCY, mCY],
+    segMarks: [
+      [298, (90 + mCY) / 2],
+      [342, (mCY + 120) / 2],
+      [386, (120 + mCY) / 2],
+      [430, (mCY + 120) / 2],
+    ],
   };
 }
 
@@ -158,6 +194,7 @@ interface DeviceRefs {
   endHead: Polygon;
   endLabel: Text;
   wheels: Circle[];
+  segMarks: { tick: Line; label: Text }[];
 }
 
 interface PulleySnap {
@@ -205,6 +242,16 @@ const Pulley = () => {
       .text(`F = ${fmtNum(r.force)} N`)
       .attr({ x: geom.endX + 8, y: geom.endDir === 1 ? geom.endY - 20 : geom.endY + 16, 'text-anchor': 'start' });
     active.wheels.forEach((wheel, index) => wheel.cy(geom.wheelYs[index]));
+    active.segMarks.forEach((mark, index) => {
+      const pos = geom.segMarks[index];
+      if (!pos) {
+        mark.tick.hide();
+        mark.label.hide();
+        return;
+      }
+      mark.tick.show().plot(pos[0] - 8, pos[1], pos[0] + 8, pos[1]);
+      mark.label.show().text(`${index + 1}`).attr({ x: pos[0] + 11, y: pos[1] });
+    });
 
     ctx.object
       .attr({ x: geom.objCx - OBJ_W / 2, y: geom.objTop, width: OBJ_W, height: OBJ_H });
@@ -262,8 +309,8 @@ const Pulley = () => {
       const rope = group
         .path('M0,0')
         .attr({ fill: 'none', stroke: palette.pulleyRope, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-      const wheelCount = device === 'group4' ? 4 : device === 'group2' ? 2 : 1;
-      const radius = device === 'fixed' || device === 'movable' ? R_BIG : device === 'group2' ? R_MID : R_SMALL;
+      const wheelCount = device === 'group4' ? 4 : device === 'group2' || device === 'group3' ? 2 : 1;
+      const radius = device === 'fixed' || device === 'movable' ? R_BIG : device === 'group2' || device === 'group3' ? R_MID : R_SMALL;
       const centers: [number, number][] =
         device === 'fixed'
           ? [[352, 150]]
@@ -274,12 +321,17 @@ const Pulley = () => {
                   [406, 120],
                   [350, 0],
                 ]
-              : [
-                  [364, 120],
-                  [452, 120],
-                  [320, 0],
-                  [408, 0],
-                ];
+              : device === 'group3'
+                ? [
+                    [390, 120],
+                    [334, 0],
+                  ]
+                : [
+                    [364, 120],
+                    [452, 120],
+                    [320, 0],
+                    [408, 0],
+                  ];
       const wheels: Circle[] = [];
       for (let i = 0; i < wheelCount; i += 1) {
         const [cx, cy] = centers[i];
@@ -296,13 +348,25 @@ const Pulley = () => {
         .text('')
         .attr({ 'font-size': '11px', 'font-weight': 'bold', 'dominant-baseline': 'middle' })
         .fill(palette.forceTension);
-      return { group, rope, endLine, endHead, endLabel, wheels };
+      const segMarks = [0, 1, 2, 3].map(() => ({
+        tick: group
+          .line(0, 0, 0, 0)
+          .stroke({ color: palette.statusActive, width: 2, linecap: 'round' })
+          .hide(),
+        label: group
+          .text('')
+          .attr({ 'font-size': '11px', 'font-weight': 'bold', 'dominant-baseline': 'middle', 'text-anchor': 'start' })
+          .fill(palette.statusActive)
+          .hide(),
+      }));
+      return { group, rope, endLine, endHead, endLabel, wheels, segMarks };
     };
 
     const devices = {
       fixed: createDevice('fixed'),
       movable: createDevice('movable'),
       group2: createDevice('group2'),
+      group3: createDevice('group3'),
       group4: createDevice('group4'),
     };
 
@@ -395,6 +459,7 @@ const Pulley = () => {
 
   const state = computePulley(params);
   const info = DEVICE_INFO[params.device];
+  const isGroup = GROUP_DEVICES.includes(params.device);
 
   const kpiItems: KpiItem[] = [
     {
@@ -445,8 +510,9 @@ const Pulley = () => {
             { label: '滑轮', color: palette.pulleyWheel },
             { label: '物重 G', color: palette.forceGravity },
             { label: '拉力 F', color: palette.forceTension },
+            { label: '承担物重的绳段', color: palette.statusActive },
           ]}
-          note="定滑轮只改变方向，动滑轮省一半力"
+          note="绳段上的数字即承担物重的第 1…n 段绳"
         />
         <KpiBar items={kpiItems} />
       </DemoMain>
@@ -455,7 +521,7 @@ const Pulley = () => {
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">装置</h3>
           <div className="grid grid-cols-2 gap-2">
-            {DEVICES.map((device) => (
+            {(['fixed', 'movable'] as PulleyDevice[]).map((device) => (
               <Button
                 key={device}
                 variant={params.device === device ? 'default' : 'outline'}
@@ -466,7 +532,26 @@ const Pulley = () => {
               </Button>
             ))}
           </div>
+          <h3 className="text-lg font-semibold">承担物重的绳段数 n</h3>
+          <div className="grid grid-cols-3 gap-2">
+            {GROUP_SEGMENT_OPTIONS.map((option) => (
+              <Button
+                key={option.device}
+                variant={params.device === option.device ? 'default' : 'outline'}
+                size="sm"
+                disabled={!isGroup}
+                onClick={() => update({ device: option.device })}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
           <p className="text-xs text-muted-foreground">{info.hint}</p>
+          {!isGroup && (
+            <p className="text-xs text-muted-foreground">
+              定滑轮与动滑轮的绳段数是固定的（n = 1 或 n = 2），此时绳段数不可选；切换到滑轮组后可按 n = 2/3/4 重新绕绳。
+            </p>
+          )}
           {params.device === 'fixed' && (
             <p className="text-xs text-muted-foreground">
               定滑轮轴心固定，不承担动滑轮自重：F = G、s = h，理想机械效率为 100%，动滑轮自重不参与计算。

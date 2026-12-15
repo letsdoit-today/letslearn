@@ -96,3 +96,48 @@ export const LEVER_PRESETS: LeverPreset[] = [
 ];
 
 export const LEVER_DEFAULT_PARAMS: LeverParams = LEVER_PRESETS[0].params;
+
+export interface MinForceParams {
+  /** 动力方向与横梁的夹角（°），90° 表示垂直横梁施力 */
+  angle: number;
+  /** 施力点到支点的距离（m） */
+  point: number;
+  /** 阻力大小（N） */
+  load: number;
+  /** 阻力臂（m） */
+  loadArm: number;
+}
+
+export interface MinForceState {
+  /** 当前力臂 = 施力点距离 × sinθ */
+  arm: number;
+  /** 力臂最长时的长度，等于施力点到支点的距离 */
+  maxArm: number;
+  /** 维持平衡所需的动力，方向越斜所需动力越大 */
+  requiredForce: number;
+  /** 最小动力 = 阻力 × 阻力臂 / 施力点距离 */
+  minForce: number;
+  /** 当前方向是否已使力臂最长 */
+  atLongest: boolean;
+}
+
+/** 最小动力场景：固定阻力，扫描动力方向，比较不同施力点的最小动力 */
+export function computeMinForce(params: MinForceParams): MinForceState {
+  const { angle, point, load, loadArm } = params;
+  const arm = point * Math.sin(angle * DEG);
+  const maxArm = point;
+  const requiredForce = arm > 1e-3 ? (load * loadArm) / arm : Infinity;
+  const minForce = point > 1e-3 ? (load * loadArm) / point : Infinity;
+  const atLongest = Math.abs(angle - 90) <= 2;
+  return { arm, maxArm, requiredForce, minForce, atLongest };
+}
+
+/** 最小动力场景可选的施力点（距支点的距离，单位 m） */
+export const LEVER_MIN_FORCE_POINTS: { id: string; label: string; point: number }[] = [
+  { id: 'tip', label: '杠杆末端', point: 1.4 },
+  { id: 'mid', label: '杠杆中点', point: 0.9 },
+  { id: 'near', label: '靠近支点', point: 0.45 },
+];
+
+/** 最小动力场景的阻力臂（m），固定在支点另一侧 */
+export const LEVER_MIN_FORCE_LOAD_ARM = 0.5;

@@ -32,13 +32,31 @@ export function deriveHubs() {
       title: topic.title,
       stage: topic.stage,
       category: topic.category,
-      members: demos.filter((demo) => demo.topic === topic.title),
+      members: demos.filter((demo) => demo.topicSlug === topic.slug),
     }))
     .filter((hub) => hub.members.length >= MIN_HUB_MEMBERS);
 }
 
 export function hubUrl(slug) {
   return `${SITE_URL}/topic/${slug}/`;
+}
+
+// 侧栏与首页的章节展示名：学段已由侧栏第一层分组表达，章节标签只取裸标题（见 src/lib/hubConfig.ts）。
+// 因此同一学段同一学科下不允许出现同名章节，否则侧栏会出现两个无法区分的分组。
+export function findTopicLabelConflicts(topics = readTopics()) {
+  const seen = new Map();
+  const conflicts = [];
+  for (const topic of topics) {
+    const key = `${topic.stage}:${topic.category}`;
+    const titles = seen.get(key) ?? [];
+    if (titles.includes(topic.title)) {
+      conflicts.push(`${key} 下重复的章节标题「${topic.title}」（${topic.slug}）`);
+    } else {
+      titles.push(topic.title);
+      seen.set(key, titles);
+    }
+  }
+  return conflicts;
 }
 
 // hub 页的 lastmod 取「章节配置 + 页面组件 + 全部成员源文件」的最近提交时间

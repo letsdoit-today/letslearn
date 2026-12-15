@@ -26,8 +26,8 @@ const PAPER_SOURCE = 'src/components/paper';
 
 export const paperUrl = (slug) => `${SITE_URL}/papers/${slug}/`;
 
-// 这些字段参与 title / description / keywords / canonical 派生，任一变化都算内容变化
-const SEO_FIELDS = ['name', 'description', 'keywords', 'topic', 'title', 'path'];
+// 这些字段参与 title / description / keywords / canonical / 学段派生，任一变化都算内容变化
+const SEO_FIELDS = ['name', 'description', 'keywords', 'topicSlug', 'stage', 'title', 'path'];
 
 function gitResult(args) {
   try {

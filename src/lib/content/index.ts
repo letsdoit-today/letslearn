@@ -1,5 +1,6 @@
 import fallingBall from './falling-ball';
 import frictionInclinedPlane from './friction-inclined-plane';
+import inclinedPlaneForceAnalysis from './inclined-plane-force-analysis';
 import airWaterRefraction from './air-water-refraction';
 import convexLens from './convex-lens';
 import concaveLens from './concave-lens';
@@ -25,10 +26,16 @@ import buoyancy from './buoyancy';
 import workEnergy from './work-energy';
 import pulley from './pulley';
 import motionGraph from './motion-graph';
+import vtGraph from './vt-graph';
 import balancingEquations from './balancing-equations';
 import acidBasePh from './acid-base-ph';
 import metalActivity from './metal-activity';
 import particleModel from './particle-model';
+import frictionFactors from './friction-factors';
+import atmosphericPressure from './atmospheric-pressure';
+import iceMeltingLevel from './ice-melting-level';
+import pressureCutting from './pressure-cutting';
+import forceDiagram from './force-diagram';
 
 export type DemoSection = {
   heading: string;
@@ -40,9 +47,15 @@ export type DemoFaq = {
   answer: string;
 };
 
+export type DemoExample = {
+  stem: string;
+  analysis: string;
+};
+
 export type DemoContent = {
   intro: string;
   sections: DemoSection[];
+  example?: DemoExample;
   misconceptions: string[];
   faq: DemoFaq[];
 };
@@ -50,6 +63,7 @@ export type DemoContent = {
 const registry: Record<string, DemoContent> = {
   'falling-ball': fallingBall,
   'friction-inclined-plane': frictionInclinedPlane,
+  'inclined-plane-force-analysis': inclinedPlaneForceAnalysis,
   'air-water-refraction': airWaterRefraction,
   'convex-lens': convexLens,
   'concave-lens': concaveLens,
@@ -75,10 +89,16 @@ const registry: Record<string, DemoContent> = {
   'work-energy': workEnergy,
   pulley: pulley,
   'motion-graph': motionGraph,
+  'vt-graph': vtGraph,
   'balancing-equations': balancingEquations,
   'acid-base-ph': acidBasePh,
   'metal-activity': metalActivity,
   'particle-model': particleModel,
+  'friction-factors': frictionFactors,
+  'atmospheric-pressure': atmosphericPressure,
+  'ice-melting-level': iceMeltingLevel,
+  'pressure-cutting': pressureCutting,
+  'force-diagram': forceDiagram,
 };
 
 export const getDemoContent = (slug: string): DemoContent => {

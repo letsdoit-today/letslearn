@@ -16,6 +16,19 @@ export function DemoContent({ slug }: { slug: string }) {
           <p className="text-sm leading-6 text-muted-foreground">{section.body}</p>
         </div>
       ))}
+      {content.example ? (
+        <div data-demo-example className="space-y-2 rounded-md border border-border/60 bg-muted/30 p-3">
+          <h3 className="text-base font-semibold">典型例题</h3>
+          <p className="text-sm leading-6 text-muted-foreground">
+            <span className="font-medium text-foreground">题目：</span>
+            {content.example.stem}
+          </p>
+          <p className="text-sm leading-6 text-muted-foreground">
+            <span className="font-medium text-foreground">解析：</span>
+            {content.example.analysis}
+          </p>
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -10,3 +10,6 @@ export const categoryLabels: Record<string, string> = {
 };
 
 export const categoryLabel = (category: string): string => categoryLabels[category] ?? '理科';
+
+// 学段顺序即侧栏第一层与首页分节的顺序：新增学段只改这里，避免两个组件各写一份常量后漏掉
+export const stageOrder = ['初中', '高中'] as const;

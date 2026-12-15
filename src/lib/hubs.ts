@@ -16,7 +16,7 @@ export type TopicHub = {
 };
 
 const buildHub = (topic: TopicMeta): TopicHub => {
-  const members = Demos.filter((demo) => demo.topic === topic.title);
+  const members = Demos.filter((demo) => demo.topicSlug === topic.slug);
   const label = categoryLabel(topic.category);
   const names = members.map((demo) => demo.name);
 
@@ -47,9 +47,9 @@ export const hubs: TopicHub[] = topicMetas
 export const getHubBySlug = (slug: string): TopicHub | undefined =>
   hubs.find((hub) => hub.slug === slug);
 
-export const getHubByTopic = (topic: string | undefined): TopicHub | undefined => {
-  if (!topic) return undefined;
-  return hubs.find((hub) => hub.topic === topic);
+export const getHubByTopicSlug = (topicSlug: string | undefined): TopicHub | undefined => {
+  if (!topicSlug) return undefined;
+  return hubs.find((hub) => hub.slug === topicSlug);
 };
 
 export const hubPaths = (): string[] => hubs.map((hub) => hub.path);

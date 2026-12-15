@@ -17,6 +17,7 @@ import {
   DISTANCE_MAX,
   DISTANCE_MIN,
   DISTANCE_STEP,
+  EFFICIENCY_TOTAL_WORK_MAX,
   FORCE_MAX,
   FORCE_MIN,
   FORCE_STEP,
@@ -28,6 +29,9 @@ import {
   HEIGHT_MIN,
   HEIGHT_STEP,
   INCLINE_DEG,
+  INCLINE_MAX,
+  INCLINE_MIN,
+  INCLINE_STEP,
   MASS_MAX,
   MASS_MIN,
   MASS_STEP,
@@ -39,6 +43,7 @@ import {
   WORK_ENERGY_DEFAULT_PARAMS,
   WORK_ENERGY_PRESETS,
   WORK_MAX,
+  computeEfficiency,
   computeEnergy,
   computeWork,
   type ForceDirection,
@@ -74,7 +79,12 @@ const BAR_HEIGHT = 26;
 
 const WORK_BAR_ROWS = [136, 206];
 const ENERGY_BAR_ROWS = [140, 190];
+const EFF_BAR_ROWS = [126, 172, 218, 264];
 const VALUE_X = PANEL_LEFT + BAR_MAX_WIDTH + 8;
+
+const EFF_BASE_X = 90;
+const EFF_LEN_PX = 320;
+const EFF_OBJ_T = 0.35;
 
 const RAD = (INCLINE_DEG * Math.PI) / 180;
 const COS = Math.cos(RAD);
@@ -111,6 +121,7 @@ function rotatedRect(cx: number, cy: number, w: number, h: number, angleRad: num
 
 const fmtJ = (v: number) => `${Math.round(v)} J`;
 const fmtW = (v: number) => `${Math.round(v)} W`;
+const fmtPct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 interface BarRefs {
   rect: Rect;
@@ -150,9 +161,31 @@ interface EnergyRefs {
   note: Text;
 }
 
+interface EffRefs {
+  group: SVGGroup;
+  incline: Line;
+  inclineStroke: Line;
+  angleLabel: Text;
+  object: Polygon;
+  pullLine: Line;
+  pullHead: Polygon;
+  pullLabel: Text;
+  gravityLine: Line;
+  gravityHead: Polygon;
+  gravityLabel: Text;
+  frictionLine: Line;
+  frictionHead: Polygon;
+  frictionLabel: Text;
+  heightLine: Path;
+  heightLabel: Text;
+  bars: BarRefs[];
+  note: Text;
+}
+
 interface SnapContext {
   work: WorkRefs;
   energy: EnergyRefs;
+  eff: EffRefs;
 }
 
 const WorkEnergy: React.FC = () => {
@@ -173,6 +206,7 @@ const WorkEnergy: React.FC = () => {
     if (p.mode === 'work') {
       ctx.work.group.show();
       ctx.energy.group.hide();
+      ctx.eff.group.hide();
 
       const st = computeWork(p);
       const boxCx = BOX_START_CX + (p.distance / DISTANCE_MAX) * TRAVEL_MAX;
@@ -224,6 +258,98 @@ const WorkEnergy: React.FC = () => {
     }
 
     ctx.work.group.hide();
+
+    if (p.mode === 'efficiency') {
+      ctx.energy.group.hide();
+      ctx.eff.group.show();
+
+      const eff = computeEfficiency(p);
+      const rad = (eff.inclineDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const topX = EFF_BASE_X + EFF_LEN_PX * cos;
+      const topY = GROUND_Y - EFF_LEN_PX * sin;
+
+      ctx.eff.incline.plot(EFF_BASE_X, GROUND_Y, topX, topY);
+      ctx.eff.inclineStroke.plot(EFF_BASE_X, GROUND_Y, topX, topY);
+      ctx.eff.angleLabel.text(`${eff.inclineDeg}°`).attr({ x: EFF_BASE_X + 46, y: GROUND_Y - 14 });
+
+      const px = EFF_BASE_X + EFF_LEN_PX * EFF_OBJ_T * cos;
+      const py = GROUND_Y - EFF_LEN_PX * EFF_OBJ_T * sin;
+      const objCx = px - sin * (OBJ_H / 2);
+      const objCy = py - cos * (OBJ_H / 2);
+      ctx.eff.object.plot(rotatedRect(objCx, objCy, OBJ_W, OBJ_H, -rad));
+
+      const pullStart = 26;
+      const pullLength = 46;
+      const pullFromX = objCx + cos * pullStart;
+      const pullFromY = objCy - sin * pullStart;
+      const pullTipX = objCx + cos * (pullStart + pullLength);
+      const pullTipY = objCy - sin * (pullStart + pullLength);
+      ctx.eff.pullLine.plot(pullFromX, pullFromY, pullTipX, pullTipY);
+      ctx.eff.pullHead.plot(headPoints([pullTipX, pullTipY], [pullFromX, pullFromY]));
+      ctx.eff.pullLabel
+        .text(`F = ${eff.appliedForce.toFixed(0)} N`)
+        .attr({ x: pullTipX + 6, y: pullTipY - 12, 'text-anchor': 'start' });
+
+      const gravityLength = clamp(eff.gravity * 1.1, 18, 58);
+      ctx.eff.gravityLine.plot(objCx, objCy, objCx, objCy + gravityLength);
+      ctx.eff.gravityHead.plot(headPoints([objCx, objCy + gravityLength], [objCx, objCy]));
+      ctx.eff.gravityLabel
+        .text(`G = ${eff.gravity.toFixed(0)} N`)
+        .attr({ x: objCx + 8, y: objCy + gravityLength - 8, 'text-anchor': 'start' });
+
+      if (eff.frictionForce > 0) {
+        const fStart = 24;
+        const fLength = clamp(eff.frictionForce * 1.1, 12, 40);
+        const fFromX = objCx - cos * fStart;
+        const fFromY = objCy + sin * fStart;
+        const fTipX = objCx - cos * (fStart + fLength);
+        const fTipY = objCy + sin * (fStart + fLength);
+        ctx.eff.frictionLine.plot(fFromX, fFromY, fTipX, fTipY);
+        ctx.eff.frictionHead.plot(headPoints([fTipX, fTipY], [fFromX, fFromY]));
+        ctx.eff.frictionLabel
+          .text(`f = ${eff.frictionForce.toFixed(0)} N`)
+          .attr({ x: fTipX - 6, y: fTipY + 12, 'text-anchor': 'end' });
+        ctx.eff.frictionLine.show();
+        ctx.eff.frictionHead.show();
+        ctx.eff.frictionLabel.show();
+      } else {
+        ctx.eff.frictionLine.hide();
+        ctx.eff.frictionHead.hide();
+        ctx.eff.frictionLabel.hide();
+      }
+
+      ctx.eff.heightLine.plot(
+        `M${topX},${topY} L${topX},${GROUND_Y} ` +
+          `M${topX - 5},${topY} L${topX + 5},${topY} M${topX - 5},${GROUND_Y} L${topX + 5},${GROUND_Y}`,
+      );
+      ctx.eff.heightLabel
+        .text(`h = ${p.height} m`)
+        .attr({ x: topX + 8, y: (topY + GROUND_Y) / 2, 'text-anchor': 'start' });
+
+      const values = [
+        { ratio: eff.usefulWork / EFFICIENCY_TOTAL_WORK_MAX, text: fmtJ(eff.usefulWork) },
+        { ratio: eff.totalWork / EFFICIENCY_TOTAL_WORK_MAX, text: fmtJ(eff.totalWork) },
+        { ratio: eff.extraWork / EFFICIENCY_TOTAL_WORK_MAX, text: fmtJ(eff.extraWork) },
+        { ratio: eff.efficiency, text: fmtPct(eff.efficiency) },
+      ];
+      ctx.eff.bars.forEach((bar, index) => {
+        bar.rect.attr({ width: clamp(values[index].ratio, 0, 1) * BAR_MAX_WIDTH });
+        bar.value.text(values[index].text);
+      });
+
+      ctx.eff.note
+        .text(
+          p.friction === 0
+            ? '理想斜面：额外功为零，机械效率 100%'
+            : `额外功为克服摩擦做的功：s = ${eff.inclineLength.toFixed(2)} m，η 与物重无关`,
+        )
+        .attr({ fill: p.friction === 0 ? palette.statusActive : palette.energyInternal });
+      return;
+    }
+
+    ctx.eff.group.hide();
     ctx.energy.group.show();
 
     const en = computeEnergy(p);
@@ -565,6 +691,152 @@ const WorkEnergy: React.FC = () => {
       })
       .fill(palette.canvasText);
 
+    const effGroup = s.group();
+
+    effGroup
+      .line(GROUND_LEFT, GROUND_Y, GROUND_RIGHT, GROUND_Y)
+      .stroke({ color: palette.objectStroke, width: 4, linecap: 'round' });
+    effGroup
+      .text('水平地面')
+      .attr({
+        x: GROUND_RIGHT,
+        y: GROUND_Y + 16,
+        'text-anchor': 'end',
+        'dominant-baseline': 'middle',
+        'font-size': '10px',
+      })
+      .fill(palette.reference);
+
+    const incline = effGroup.line(0, 0, 0, 0).stroke({ color: palette.plank, width: 7, linecap: 'round' });
+    const inclineStroke = effGroup.line(0, 0, 0, 0).stroke({ color: palette.plankStroke, width: 2, linecap: 'round' });
+    const angleLabel = effGroup
+      .text('')
+      .attr({ 'font-size': '11px', 'font-weight': 'bold', 'dominant-baseline': 'middle' })
+      .fill(palette.canvasText);
+
+    const effObject = effGroup
+      .polygon('0,0 0,0 0,0 0,0')
+      .attr({ fill: palette.object, stroke: palette.objectStroke, 'stroke-width': 2 });
+
+    const pullLine = effGroup.line(0, 0, 0, 0).stroke({ color: palette.forceApplied, width: 3 });
+    const pullHead = effGroup.polygon('0,0 0,0 0,0').fill(palette.forceApplied);
+    const pullLabel = effGroup
+      .text('')
+      .attr({ 'font-size': '11px', 'font-weight': 'bold', 'dominant-baseline': 'middle' })
+      .fill(palette.forceApplied);
+
+    const effGravityLine = effGroup.line(0, 0, 0, 0).stroke({ color: palette.forceGravity, width: 3 });
+    const effGravityHead = effGroup.polygon('0,0 0,0 0,0').fill(palette.forceGravity);
+    const effGravityLabel = effGroup
+      .text('')
+      .attr({ 'font-size': '11px', 'font-weight': 'bold', 'dominant-baseline': 'middle' })
+      .fill(palette.forceGravity);
+
+    const effFrictionLine = effGroup.line(0, 0, 0, 0).stroke({ color: palette.forceFriction, width: 3 });
+    const effFrictionHead = effGroup.polygon('0,0 0,0 0,0').fill(palette.forceFriction);
+    const effFrictionLabel = effGroup
+      .text('')
+      .attr({ 'font-size': '11px', 'font-weight': 'bold', 'dominant-baseline': 'middle' })
+      .fill(palette.forceFriction);
+
+    const effHeightLine = effGroup
+      .path('M0,0')
+      .attr({ fill: 'none', stroke: palette.reference, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
+    const effHeightLabel = effGroup
+      .text('')
+      .attr({ 'font-size': '11px', 'font-weight': 'bold', 'dominant-baseline': 'middle' })
+      .fill(palette.canvasText);
+
+    effGroup
+      .text('机械效率')
+      .attr({
+        x: PANEL_LEFT,
+        y: 82,
+        'text-anchor': 'start',
+        'dominant-baseline': 'middle',
+        'font-size': '13px',
+        'font-weight': 'bold',
+      })
+      .fill(palette.canvasText);
+
+    const effBarSpecs = [
+      { label: '有用功 W有', color: palette.energyPotential },
+      { label: '总功 W总', color: palette.energyKinetic },
+      { label: '额外功 W额', color: palette.energyInternal },
+      { label: '机械效率 η', color: palette.statusActive },
+    ];
+    const effBars: BarRefs[] = effBarSpecs.map((spec, index) => {
+      const row = EFF_BAR_ROWS[index];
+      effGroup
+        .text(spec.label)
+        .attr({
+          x: PANEL_LEFT,
+          y: row - 12,
+          'text-anchor': 'start',
+          'dominant-baseline': 'middle',
+          'font-size': '11px',
+        })
+        .fill(palette.canvasText);
+      effGroup
+        .rect(BAR_MAX_WIDTH, BAR_HEIGHT)
+        .attr({
+          x: PANEL_LEFT,
+          y: row,
+          fill: rgba(spec.color, 0.12),
+          stroke: rgba(spec.color, 0.3),
+          'stroke-width': 1,
+          rx: 3,
+        });
+      const rect = effGroup
+        .rect(0, BAR_HEIGHT)
+        .attr({ x: PANEL_LEFT, y: row, fill: spec.color, rx: 3 });
+      const value = effGroup
+        .text('')
+        .attr({
+          x: VALUE_X,
+          y: row + BAR_HEIGHT / 2,
+          'text-anchor': 'start',
+          'dominant-baseline': 'middle',
+          'font-size': '11px',
+          'font-weight': 'bold',
+        })
+        .fill(palette.canvasText);
+      return { rect, value };
+    });
+
+    effGroup
+      .text('η = W有 / W总 = G h / (F s)')
+      .attr({
+        x: PANEL_LEFT,
+        y: 322,
+        'text-anchor': 'start',
+        'dominant-baseline': 'middle',
+        'font-size': '12px',
+      })
+      .fill(palette.canvasText);
+    effGroup
+      .text('W额 = f s（克服摩擦做的功）')
+      .attr({
+        x: PANEL_LEFT,
+        y: 346,
+        'text-anchor': 'start',
+        'dominant-baseline': 'middle',
+        'font-size': '12px',
+      })
+      .fill(palette.canvasText);
+
+    const effNote = effGroup
+      .text('')
+      .attr({
+        x: PANEL_LEFT,
+        y: 386,
+        'text-anchor': 'start',
+        'dominant-baseline': 'middle',
+        'font-size': '11px',
+        'font-weight': 'bold',
+      })
+      .fill(palette.canvasText);
+
     snapRef.current = {
       work: { group: workGroup, box, boxLabel, forceLine, forceHead, forceLabel, measure, measureLabel, bars: workBars, callout },
       energy: {
@@ -586,6 +858,26 @@ const WorkEnergy: React.FC = () => {
         frameLabel,
         note,
       },
+      eff: {
+        group: effGroup,
+        incline,
+        inclineStroke,
+        angleLabel,
+        object: effObject,
+        pullLine,
+        pullHead,
+        pullLabel,
+        gravityLine: effGravityLine,
+        gravityHead: effGravityHead,
+        gravityLabel: effGravityLabel,
+        frictionLine: effFrictionLine,
+        frictionHead: effFrictionHead,
+        frictionLabel: effFrictionLabel,
+        heightLine: effHeightLine,
+        heightLabel: effHeightLabel,
+        bars: effBars,
+        note: effNote,
+      },
     };
 
     draw();
@@ -602,6 +894,7 @@ const WorkEnergy: React.FC = () => {
 
   const workState = computeWork(params);
   const energyState = computeEnergy(params);
+  const effState = computeEfficiency(params);
 
   const kpiItems: KpiItem[] =
     params.mode === 'work'
@@ -612,13 +905,26 @@ const WorkEnergy: React.FC = () => {
           { label: '功 W', value: fmtJ(workState.work), color: palette.energyPotential, hint: 'W = F s cosθ' },
           { label: '功率 P', value: fmtW(workState.power), color: palette.circuitPower, hint: 'P = W / t' },
         ]
-      : [
-          { label: '质量 m', value: `${params.mass} kg` },
-          { label: '高度 h', value: `${params.height} m` },
-          { label: '重力势能 Ep', value: fmtJ(energyState.potential), color: palette.energyPotential, hint: 'Ep = mgh' },
-          { label: '动能 Ek', value: fmtJ(energyState.kinetic), color: palette.energyKinetic },
-          { label: '内能', value: fmtJ(energyState.internal), color: palette.energyInternal },
-        ];
+      : params.mode === 'energy'
+        ? [
+            { label: '质量 m', value: `${params.mass} kg` },
+            { label: '高度 h', value: `${params.height} m` },
+            { label: '重力势能 Ep', value: fmtJ(energyState.potential), color: palette.energyPotential, hint: 'Ep = mgh' },
+            { label: '动能 Ek', value: fmtJ(energyState.kinetic), color: palette.energyKinetic },
+            { label: '内能', value: fmtJ(energyState.internal), color: palette.energyInternal },
+          ]
+        : [
+            { label: '斜面长 s', value: `${effState.inclineLength.toFixed(2)} m`, hint: 's = h / sinθ' },
+            { label: '有用功 W有', value: fmtJ(effState.usefulWork), color: palette.energyPotential, hint: 'W有 = G h' },
+            { label: '总功 W总', value: fmtJ(effState.totalWork), color: palette.energyKinetic, hint: 'W总 = F s' },
+            { label: '额外功 W额', value: fmtJ(effState.extraWork), color: palette.energyInternal, hint: 'W额 = f s' },
+            {
+              label: '机械效率 η',
+              value: fmtPct(effState.efficiency),
+              color: palette.statusActive,
+              hint: 'η = W有 / W总',
+            },
+          ];
 
   return (
     <DemoPage
@@ -638,16 +944,29 @@ const WorkEnergy: React.FC = () => {
           <PrincipleCard title="机械能守恒与摩擦损失" variant="slate">
             不计摩擦时，下滑过程中重力势能全部转化为动能，机械能总量不变；有摩擦时，减少的机械能等于克服摩擦做的功，转化为内能。
           </PrincipleCard>
+          {params.mode === 'efficiency' && (
+            <PrincipleCard title="斜面机械效率" variant="slate">
+              有用功是把物体提升高度 h 做的功 W有 = Gh，总功是沿斜面拉力做的功 W总 = Fs，
+              两者之差就是克服摩擦做的额外功 W额 = fs，机械效率 η = W有/W总。倾角越大、接触面越光滑，额外功越少、效率越高；
+              效率只由倾角与摩擦因数决定，与物重无关。
+            </PrincipleCard>
+          )}
         </>
       }
       reference={
-        <>力与位移同向才做功 ｜ 不计摩擦时机械能守恒（切换施力方向或调节摩擦因数，观察功、功率与能量条变化）</>
+        <>
+          力与位移同向才做功 ｜ 不计摩擦时机械能守恒 ｜ 斜面越陡越光滑机械效率越高（切换场景或调节摩擦因数，观察功与效率变化）
+        </>
       }
     >
       <DemoMain>
         <SimulationCanvas svgRef={svgRef} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
           <div className="absolute left-4 top-4 rounded bg-white/90 px-2 py-1 text-sm font-bold text-slate-700">
-            {params.mode === 'work' ? '做功 W = F s cosθ' : '机械能 Ep = mgh → Ek + 内能'}
+            {params.mode === 'work'
+              ? '做功 W = F s cosθ'
+              : params.mode === 'energy'
+                ? '机械能 Ep = mgh → Ek + 内能'
+                : '斜面效率 η = W有 / W总 = Gh / (Fs)'}
           </div>
         </SimulationCanvas>
         <CanvasLegend
@@ -658,15 +977,29 @@ const WorkEnergy: React.FC = () => {
                   { label: '功 W', color: palette.energyPotential },
                   { label: '功率 P', color: palette.circuitPower },
                 ]
-              : [
-                  { label: '重力 G', color: palette.forceGravity },
-                  { label: '摩擦力 f', color: palette.forceFriction },
-                  { label: '动能 Ek', color: palette.energyKinetic },
-                  { label: '内能', color: palette.energyInternal },
-                  { label: '重力势能 Ep', color: palette.energyPotential },
-                ]
+              : params.mode === 'energy'
+                ? [
+                    { label: '重力 G', color: palette.forceGravity },
+                    { label: '摩擦力 f', color: palette.forceFriction },
+                    { label: '动能 Ek', color: palette.energyKinetic },
+                    { label: '内能', color: palette.energyInternal },
+                    { label: '重力势能 Ep', color: palette.energyPotential },
+                  ]
+                : [
+                    { label: '拉力 F', color: palette.forceApplied },
+                    { label: '重力 G', color: palette.forceGravity },
+                    { label: '摩擦力 f', color: palette.forceFriction },
+                    { label: '有用功 W有', color: palette.energyPotential },
+                    { label: '额外功 W额', color: palette.energyInternal },
+                  ]
           }
-          note={params.mode === 'work' ? '力与位移垂直时不做功' : '能量条以 Ep 为满刻度'}
+          note={
+            params.mode === 'work'
+              ? '力与位移垂直时不做功'
+              : params.mode === 'energy'
+                ? '能量条以 Ep 为满刻度'
+                : 'μ = 0 时额外功为零，效率 100%'
+          }
         />
         <KpiBar items={kpiItems} />
       </DemoMain>
@@ -674,8 +1007,8 @@ const WorkEnergy: React.FC = () => {
       <DemoSidebar>
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">场景</h3>
-          <div className="grid grid-cols-2 gap-2">
-            {(['work', 'energy'] as WorkEnergyMode[]).map((mode) => (
+          <div className="grid grid-cols-3 gap-2">
+            {(['work', 'energy', 'efficiency'] as WorkEnergyMode[]).map((mode) => (
               <Button
                 key={mode}
                 variant={params.mode === mode ? 'default' : 'outline'}
@@ -735,7 +1068,7 @@ const WorkEnergy: React.FC = () => {
                 formatValue={(v) => `${v} s`}
               />
             </div>
-          ) : (
+          ) : params.mode === 'energy' ? (
             <div className="space-y-3">
               <ParamSlider
                 label="质量 m"
@@ -766,6 +1099,58 @@ const WorkEnergy: React.FC = () => {
                 helper={
                   <p className="text-xs text-muted-foreground">
                     {params.friction === 0 ? 'μ = 0 时机械能守恒' : 'μ > 0 时机械能减少量等于克服摩擦做的功'}
+                  </p>
+                }
+              />
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <ParamSlider
+                label="质量 m"
+                value={params.mass}
+                min={MASS_MIN}
+                max={MASS_MAX}
+                step={MASS_STEP}
+                onValueChange={(v) => update({ mass: v })}
+                formatValue={(v) => `${v.toFixed(1)} kg`}
+                helper={
+                  <p className="text-xs text-muted-foreground">
+                    η = 1/(1 + μcotθ)，改变物重时效率不变
+                  </p>
+                }
+              />
+              <ParamSlider
+                label="提升高度 h"
+                value={params.height}
+                min={HEIGHT_MIN}
+                max={HEIGHT_MAX}
+                step={HEIGHT_STEP}
+                onValueChange={(v) => update({ height: v })}
+                formatValue={(v) => `${v.toFixed(1)} m`}
+              />
+              <ParamSlider
+                label="斜面倾角 θ"
+                value={params.incline}
+                min={INCLINE_MIN}
+                max={INCLINE_MAX}
+                step={INCLINE_STEP}
+                onValueChange={(v) => update({ incline: v })}
+                formatValue={(v) => `${v}°`}
+                helper={
+                  <p className="text-xs text-muted-foreground">倾角越大，斜面越短、摩擦力越小，效率越高</p>
+                }
+              />
+              <ParamSlider
+                label="摩擦因数 μ"
+                value={params.friction}
+                min={FRICTION_MIN}
+                max={FRICTION_MAX}
+                step={FRICTION_STEP}
+                onValueChange={(v) => update({ friction: Number(v.toFixed(1)) })}
+                formatValue={(v) => v.toFixed(1)}
+                helper={
+                  <p className="text-xs text-muted-foreground">
+                    {params.friction === 0 ? '理想斜面：额外功为零，机械效率 100%' : 'μ > 0 时额外功等于克服摩擦做的功'}
                   </p>
                 }
               />

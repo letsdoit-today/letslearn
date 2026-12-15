@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { G, Line, Path, Polygon, Text } from '@svgdotjs/svg.js';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Circle, G, Line, Path, Polygon, Text } from '@svgdotjs/svg.js';
 import { Matrix } from '@svgdotjs/svg.js';
 import { RotateCcw } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
@@ -15,9 +15,13 @@ import { buildDemoSEO, getDemoBySlug } from '@/lib/Meta';
 import { palette } from '@/lib/palette';
 import {
   LEVER_DEFAULT_PARAMS,
+  LEVER_MIN_FORCE_LOAD_ARM,
+  LEVER_MIN_FORCE_POINTS,
   LEVER_PRESETS,
   computeLever,
+  computeMinForce,
   type LeverParams,
+  type MinForceState,
 } from '@/lib/physics/lever';
 
 const SLUG = 'lever-balance';
@@ -40,6 +44,13 @@ const LABEL_LIMIT_Y = 225;
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 const DEG = Math.PI / 180;
+
+type LeverScene = 'balance' | 'minForce';
+
+const SCENE_LABELS: Record<LeverScene, string> = {
+  balance: '平衡演示',
+  minForce: '最小动力',
+};
 
 interface SideEls {
   actionLine: Path;
@@ -65,6 +76,10 @@ interface SnapContext {
   right: SideEls;
   arcLeft: ArcEls;
   arcRight: ArcEls;
+  guide: Line;
+  guideLabel: Text;
+  pointDot: Circle;
+  minBadge: Text;
 }
 
 function arcPoints(
@@ -114,8 +129,38 @@ const LeverBalance: React.FC = () => {
   const snapRef = useRef<SnapContext | null>(null);
   const paramsRef = useRef<LeverParams>(LEVER_DEFAULT_PARAMS);
   const tiltRef = useRef(0);
+  const sceneRef = useRef<LeverScene>('balance');
+  const minRef = useRef<MinForceState | null>(null);
 
   const [params, setParams] = useState<LeverParams>(LEVER_DEFAULT_PARAMS);
+  const [scene, setScene] = useState<LeverScene>('balance');
+  const [scanAngle, setScanAngle] = useState(55);
+  const [pointId, setPointId] = useState(LEVER_MIN_FORCE_POINTS[0].id);
+  const [load, setLoad] = useState(30);
+
+  const minPoint =
+    LEVER_MIN_FORCE_POINTS.find((item) => item.id === pointId) ?? LEVER_MIN_FORCE_POINTS[0];
+  const minState = computeMinForce({
+    angle: scanAngle,
+    point: minPoint.point,
+    load,
+    loadArm: LEVER_MIN_FORCE_LOAD_ARM,
+  });
+
+  const activeParams = useMemo<LeverParams>(
+    () =>
+      scene === 'minForce'
+        ? {
+            f1: minState.requiredForce,
+            l1: minPoint.point,
+            theta1: scanAngle,
+            f2: load,
+            l2: LEVER_MIN_FORCE_LOAD_ARM,
+            theta2: 90,
+          }
+        : params,
+    [scene, minState.requiredForce, minPoint.point, scanAngle, load, params],
+  );
 
   const draw = useCallback(() => {
     const ctx = snapRef.current;
@@ -148,7 +193,7 @@ const LeverBalance: React.FC = () => {
       const fx = sign * lp * sin * sin;
       const fy = -lp * sin * cos;
       const armLen = lp * sin;
-      const arrowLen = force * ARROW_SCALE;
+      const arrowLen = Number.isFinite(force) ? Math.min(force * ARROW_SCALE, 170) : 170;
 
       els.actionLine.plot(
         `M${(px - ux * 60).toFixed(2)},${(-uy * 60).toFixed(2)} ` +
@@ -219,6 +264,30 @@ const LeverBalance: React.FC = () => {
 
     renderArc(ctx.arcLeft, st.m1, -1);
     renderArc(ctx.arcRight, st.m2, 1);
+
+    const minState = minRef.current;
+    if (sceneRef.current === 'minForce' && minState) {
+      const pointX = -minState.maxArm * PX_PER_M;
+      ctx.guide.plot(pointX, -196, pointX, 62);
+      ctx.guideLabel.text('力臂最长方向（θ = 90°）').move(pointX, -212);
+      ctx.pointDot.center(pointX, 0);
+      ctx.minBadge
+        .text(
+          minState.atLongest
+            ? `动力最小 ${minState.minForce.toFixed(1)} N`
+            : `所需 ${Number.isFinite(minState.requiredForce) ? minState.requiredForce.toFixed(1) : '∞'} N，转到 90° 才最小`,
+        )
+        .move(pointX, 76);
+      ctx.guide.show();
+      ctx.guideLabel.show();
+      ctx.pointDot.show();
+      ctx.minBadge.show();
+    } else {
+      ctx.guide.hide();
+      ctx.guideLabel.hide();
+      ctx.pointDot.hide();
+      ctx.minBadge.hide();
+    }
   }, []);
 
   useSVGScene(svgRef, (s) => {
@@ -328,6 +397,34 @@ const LeverBalance: React.FC = () => {
     const arcLeft = createArc();
     const arcRight = createArc();
 
+    const guide = s
+      .line(0, 0, 0, 0)
+      .attr({ stroke: palette.forceComponent, width: 1.5, 'stroke-dasharray': '6 5' });
+    const guideLabel = s.text('').attr({
+      fill: palette.forceComponent,
+      'font-size': '12px',
+      'font-weight': 'bold',
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle',
+    });
+    const pointDot = s.circle(10).center(0, 0).attr({
+      fill: palette.forceComponent,
+      stroke: palette.canvasBg,
+      'stroke-width': 1.5,
+    });
+    const minBadge = s.text('').attr({
+      fill: palette.statusActive,
+      'font-size': '12px',
+      'font-weight': 'bold',
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle',
+    });
+    assembly.add(guide).add(guideLabel).add(pointDot).add(minBadge);
+    guide.hide();
+    guideLabel.hide();
+    pointDot.hide();
+    minBadge.hide();
+
     s.circle(12)
       .center(PIVOT_X, PIVOT_Y)
       .attr({ fill: palette.canvasBg, stroke: palette.objectStroke, 'stroke-width': 2 });
@@ -342,11 +439,13 @@ const LeverBalance: React.FC = () => {
         'dominant-baseline': 'middle',
       });
 
-    snapRef.current = { assembly, left, right, arcLeft, arcRight };
+    snapRef.current = { assembly, left, right, arcLeft, arcRight, guide, guideLabel, pointDot, minBadge };
   });
 
   useEffect(() => {
-    paramsRef.current = params;
+    paramsRef.current = activeParams;
+    sceneRef.current = scene;
+    minRef.current = scene === 'minForce' ? minState : null;
 
     let rafId = 0;
     const step = () => {
@@ -365,30 +464,74 @@ const LeverBalance: React.FC = () => {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [params, draw]);
+  }, [activeParams, scene, minState, draw]);
 
-  const state = computeLever(params);
+  const state = computeLever(activeParams);
 
   const update = (patch: Partial<LeverParams>) => {
     setParams((prev) => ({ ...prev, ...patch }));
   };
 
-  const statusText = state.balanced
-    ? '杠杆平衡'
-    : state.net > 0
-      ? '右侧下沉'
-      : '左侧下沉';
+  const isMinScene = scene === 'minForce';
 
-  const kpiItems: KpiItem[] = [
-    { label: '有效力臂 L1′', value: `${state.arm1.toFixed(2)} m`, color: palette.forceComponent },
-    { label: '有效力臂 L2′', value: `${state.arm2.toFixed(2)} m`, color: palette.forceComponent },
-    { label: '左侧力矩 M1', value: `${state.m1.toFixed(1)} N·m`, color: palette.forceGravity },
-    { label: '右侧力矩 M2', value: `${state.m2.toFixed(1)} N·m`, color: palette.forceBuoyancy },
-    {
-      label: '力矩差 ΔM',
-      value: `${state.net > 0 ? '+' : ''}${state.net.toFixed(1)} N·m`,
-    },
-  ];
+  const statusText = isMinScene
+    ? minState.atLongest
+      ? '力臂最长，动力最小'
+      : '斜向施力，动力偏大'
+    : state.balanced
+      ? '杠杆平衡'
+      : state.net > 0
+        ? '右侧下沉'
+        : '左侧下沉';
+
+  const statusOk = isMinScene ? minState.atLongest : state.balanced;
+
+  const kpiItems: KpiItem[] = isMinScene
+    ? [
+        { label: '阻力 F2', value: `${load} N`, color: palette.forceBuoyancy },
+        {
+          label: '阻力臂 L2′',
+          value: `${LEVER_MIN_FORCE_LOAD_ARM.toFixed(2)} m`,
+          color: palette.forceComponent,
+        },
+        { label: '当前力臂 L1′', value: `${minState.arm.toFixed(2)} m`, color: palette.forceComponent },
+        {
+          label: '所需动力 F1',
+          value: Number.isFinite(minState.requiredForce)
+            ? `${minState.requiredForce.toFixed(1)} N`
+            : '∞',
+          color: palette.forceGravity,
+        },
+        {
+          label: '最小动力',
+          value: `${minState.minForce.toFixed(1)} N`,
+          color: palette.statusActive,
+        },
+      ]
+    : [
+        { label: '有效力臂 L1′', value: `${state.arm1.toFixed(2)} m`, color: palette.forceComponent },
+        { label: '有效力臂 L2′', value: `${state.arm2.toFixed(2)} m`, color: palette.forceComponent },
+        { label: '左侧力矩 M1', value: `${state.m1.toFixed(1)} N·m`, color: palette.forceGravity },
+        { label: '右侧力矩 M2', value: `${state.m2.toFixed(1)} N·m`, color: palette.forceBuoyancy },
+        {
+          label: '力矩差 ΔM',
+          value: `${state.net > 0 ? '+' : ''}${state.net.toFixed(1)} N·m`,
+        },
+      ];
+
+  const legendItems = isMinScene
+    ? [
+        { label: '力臂与施力点', color: palette.forceComponent },
+        { label: '动力 F1', color: palette.forceGravity },
+        { label: '阻力 F2', color: palette.forceBuoyancy },
+        { label: '最小动力结论', color: palette.statusActive },
+      ]
+    : [
+        { label: '力臂 L′', color: palette.forceComponent },
+        { label: '作用力 F1', color: palette.forceGravity },
+        { label: '作用力 F2', color: palette.forceBuoyancy },
+        { label: '力矩 M', color: palette.statusActive },
+      ];
 
   return (
     <DemoPage
@@ -408,6 +551,12 @@ const LeverBalance: React.FC = () => {
             F1 · L1′ = F2 · L2′ 时杠杆平衡。力臂大的一侧省力，力臂小的一侧费力，等臂则不省力也不费力。
             图中横梁倾角只是趋势示意，力矩数值才是判据。
           </PrincipleCard>
+          {isMinScene && (
+            <PrincipleCard title="最小动力怎么找">
+              阻力与阻力臂不变时，所需动力 F1 = F2 · L2′ / L1′。力臂 L1′ = L1 · sinθ 在 θ = 90°
+              时达到最长，此时动力最小；施力点离支点越远，L1 越大，最小动力也越小。
+            </PrincipleCard>
+          )}
         </>
       }
     >
@@ -415,113 +564,206 @@ const LeverBalance: React.FC = () => {
         <SimulationCanvas svgRef={svgRef} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
           <div
             className={`absolute top-4 left-4 px-3 py-2 rounded text-sm font-bold ${
-              state.balanced ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+              statusOk ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
             }`}
           >
             {statusText}
           </div>
         </SimulationCanvas>
-        <CanvasLegend
-          items={[
-            { label: '力臂 L′', color: palette.forceComponent },
-            { label: '作用力 F1', color: palette.forceGravity },
-            { label: '作用力 F2', color: palette.forceBuoyancy },
-            { label: '力矩 M', color: palette.statusActive },
-          ]}
-        />
+        <CanvasLegend items={legendItems} />
         <KpiBar items={kpiItems} />
       </DemoMain>
 
       <DemoSidebar>
-        <div className="space-y-4">
-          <h3 className="font-semibold text-lg">参数调节</h3>
-          <div className="space-y-3">
-            <ParamSlider
-              label="左侧作用力 F1"
-              value={params.f1}
-              min={10}
-              max={50}
-              step={1}
-              onValueChange={(v) => update({ f1: v })}
-              formatValue={(v) => `${v} N`}
-            />
-            <ParamSlider
-              label="左侧力臂 L1"
-              value={params.l1}
-              min={0.1}
-              max={1.4}
-              step={0.05}
-              onValueChange={(v) => update({ l1: v })}
-              formatValue={(v) => `${v.toFixed(2)} m`}
-            />
-            <ParamSlider
-              label="左侧施力角 θ1"
-              value={params.theta1}
-              min={30}
-              max={90}
-              step={5}
-              onValueChange={(v) => update({ theta1: v })}
-              formatValue={(v) => `${v}°`}
-            />
-            <ParamSlider
-              label="右侧作用力 F2"
-              value={params.f2}
-              min={10}
-              max={50}
-              step={1}
-              onValueChange={(v) => update({ f2: v })}
-              formatValue={(v) => `${v} N`}
-            />
-            <ParamSlider
-              label="右侧力臂 L2"
-              value={params.l2}
-              min={0.1}
-              max={1.4}
-              step={0.05}
-              onValueChange={(v) => update({ l2: v })}
-              formatValue={(v) => `${v.toFixed(2)} m`}
-            />
-            <ParamSlider
-              label="右侧施力角 θ2"
-              value={params.theta2}
-              min={30}
-              max={90}
-              step={5}
-              onValueChange={(v) => update({ theta2: v })}
-              formatValue={(v) => `${v}°`}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <h3 className="font-semibold text-lg">预设场景</h3>
+        <div className="space-y-3">
+          <h3 className="font-semibold text-lg">场景切换</h3>
           <div className="grid grid-cols-2 gap-2">
-            {LEVER_PRESETS.map((preset) => (
+            {(Object.keys(SCENE_LABELS) as LeverScene[]).map((id) => (
               <Button
-                key={preset.id}
-                variant="outline"
+                key={id}
+                variant={scene === id ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setParams(preset.params)}
+                onClick={() => setScene(id)}
               >
-                {preset.label}
+                {SCENE_LABELS[id]}
               </Button>
             ))}
-            <Button
-              variant="outline"
-              size="sm"
-              className="col-span-2"
-              onClick={() => setParams(LEVER_DEFAULT_PARAMS)}
-            >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              重置
-            </Button>
           </div>
         </div>
 
-        <div className="space-y-2">
-          <h3 className="font-semibold text-lg">杠杆类型</h3>
-          <div className="text-sm text-muted-foreground">{state.leverType}</div>
-        </div>
+        {isMinScene ? (
+          <>
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg">施力点与方向</h3>
+              <div className="grid grid-cols-3 gap-2">
+                {LEVER_MIN_FORCE_POINTS.map((item) => (
+                  <Button
+                    key={item.id}
+                    variant={pointId === item.id ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setPointId(item.id)}
+                  >
+                    {item.label}
+                  </Button>
+                ))}
+              </div>
+              <div className="space-y-3">
+                <ParamSlider
+                  label="阻力 F2"
+                  value={load}
+                  min={10}
+                  max={50}
+                  step={1}
+                  onValueChange={setLoad}
+                  formatValue={(v) => `${v} N`}
+                />
+                <ParamSlider
+                  label="动力方向 θ1"
+                  value={scanAngle}
+                  min={30}
+                  max={90}
+                  step={5}
+                  onValueChange={setScanAngle}
+                  formatValue={(v) => `${v}°`}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="font-semibold text-lg">各施力点的最小动力</h3>
+              <div className="space-y-1 text-sm">
+                {LEVER_MIN_FORCE_POINTS.map((item) => {
+                  const value = (load * LEVER_MIN_FORCE_LOAD_ARM) / item.point;
+                  const active = pointId === item.id;
+                  return (
+                    <div
+                      key={item.id}
+                      className={`flex items-center justify-between rounded px-2 py-1 ${
+                        active ? 'bg-muted font-semibold' : 'text-muted-foreground'
+                      }`}
+                    >
+                      <span>
+                        {item.label}（{item.point.toFixed(2)} m）
+                      </span>
+                      <span>{value.toFixed(1)} N</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                施力点离支点越远，力臂越长，最小动力越小。
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={() => {
+                  setScanAngle(55);
+                  setPointId(LEVER_MIN_FORCE_POINTS[0].id);
+                  setLoad(30);
+                }}
+              >
+                <RotateCcw className="mr-2 h-4 w-4" />
+                重置
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg">参数调节</h3>
+              <div className="space-y-3">
+                <ParamSlider
+                  label="左侧作用力 F1"
+                  value={params.f1}
+                  min={10}
+                  max={50}
+                  step={1}
+                  onValueChange={(v) => update({ f1: v })}
+                  formatValue={(v) => `${v} N`}
+                />
+                <ParamSlider
+                  label="左侧力臂 L1"
+                  value={params.l1}
+                  min={0.1}
+                  max={1.4}
+                  step={0.05}
+                  onValueChange={(v) => update({ l1: v })}
+                  formatValue={(v) => `${v.toFixed(2)} m`}
+                />
+                <ParamSlider
+                  label="左侧施力角 θ1"
+                  value={params.theta1}
+                  min={30}
+                  max={90}
+                  step={5}
+                  onValueChange={(v) => update({ theta1: v })}
+                  formatValue={(v) => `${v}°`}
+                />
+                <ParamSlider
+                  label="右侧作用力 F2"
+                  value={params.f2}
+                  min={10}
+                  max={50}
+                  step={1}
+                  onValueChange={(v) => update({ f2: v })}
+                  formatValue={(v) => `${v} N`}
+                />
+                <ParamSlider
+                  label="右侧力臂 L2"
+                  value={params.l2}
+                  min={0.1}
+                  max={1.4}
+                  step={0.05}
+                  onValueChange={(v) => update({ l2: v })}
+                  formatValue={(v) => `${v.toFixed(2)} m`}
+                />
+                <ParamSlider
+                  label="右侧施力角 θ2"
+                  value={params.theta2}
+                  min={30}
+                  max={90}
+                  step={5}
+                  onValueChange={(v) => update({ theta2: v })}
+                  formatValue={(v) => `${v}°`}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg">预设场景</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {LEVER_PRESETS.map((preset) => (
+                  <Button
+                    key={preset.id}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setParams(preset.params)}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="col-span-2"
+                  onClick={() => setParams(LEVER_DEFAULT_PARAMS)}
+                >
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  重置
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="font-semibold text-lg">杠杆类型</h3>
+              <div className="text-sm text-muted-foreground">{state.leverType}</div>
+            </div>
+          </>
+        )}
       </DemoSidebar>
     </DemoPage>
   );

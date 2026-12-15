@@ -2,10 +2,10 @@ import type { ComponentType } from 'react';
 import demos from '@/lib/demos.json';
 import { getDemoIcon } from '@/lib/demoIcons';
 import { getDemoContent } from '@/lib/content';
-import { MIN_HUB_MEMBERS, topicHubPath, topicMetaByTitle } from '@/lib/hubConfig';
-import { categoryLabels, categoryLabel, siteName, siteUrl } from '@/lib/site';
+import { MIN_HUB_MEMBERS, topicHubPath, topicMetaBySlug, topicTitleBySlug } from '@/lib/hubConfig';
+import { categoryLabels, categoryLabel, siteName, siteUrl, stageOrder } from '@/lib/site';
 
-export { categoryLabels, categoryLabel, siteName, siteUrl };
+export { categoryLabels, categoryLabel, siteName, siteUrl, stageOrder };
 
 //declare the type of the demo
 export type Demo = {
@@ -16,8 +16,10 @@ export type Demo = {
   icon: ComponentType<{ className?: string }>;
   description: string;
   keywords: string[];
-  topic?: string;
+  topicSlug?: string;
+  cluster?: string;
   title?: string;
+  stage: string;
 }
 
 const Demos: Demo[] = demos.map((demo) => ({
@@ -27,8 +29,10 @@ const Demos: Demo[] = demos.map((demo) => ({
   path: demo.path,
   description: demo.description,
   keywords: demo.keywords,
-  topic: demo.topic,
+  topicSlug: demo.topicSlug,
+  cluster: (demo as { cluster?: string }).cluster,
   title: demo.title,
+  stage: demo.stage,
   icon: getDemoIcon(demo.slug),
 }));
 
@@ -43,19 +47,19 @@ const seoCache = new Map<string, ReturnType<typeof buildDemoSEOUncached>>();
 function buildDemoSEOUncached(slug: string) {
   const demo = getDemoBySlug(slug);
   const subject = categoryLabel(demo.category);
-  const topic = demo.topic ?? '';
+  const topic = topicTitleBySlug(demo.topicSlug) ?? '';
 
   const brandSuffix = ` | ${siteName}`;
   const pageTitle = demo.title
     ? demo.title.includes(siteName)
       ? demo.title
       : `${demo.title}${brandSuffix}`
-    : `${demo.name} - ${subject}${topic}互动演示${brandSuffix}`;
+    : `${demo.stage}${subject}${topic}互动演示 - ${demo.name}${brandSuffix}`;
 
   // 面包屑中间层：只有该 topic 真的产出了 hub 页时才插入，避免指向不存在的路由
-  const topicMeta = topicMetaByTitle(demo.topic);
+  const topicMeta = topicMetaBySlug(demo.topicSlug);
   const memberCount = topicMeta
-    ? Demos.filter((item) => item.topic === topicMeta.title).length
+    ? Demos.filter((item) => item.topicSlug === topicMeta.slug).length
     : 0;
   const hubCrumb =
     topicMeta && memberCount >= MIN_HUB_MEMBERS
@@ -105,7 +109,7 @@ function buildDemoSEOUncached(slug: string) {
           description: demo.description,
           url: `${siteUrl}${demo.path}`,
           learningResourceType: '互动演示',
-          educationalLevel: '初中 / 高中',
+          educationalLevel: demo.stage,
           inLanguage: 'zh-CN',
           isAccessibleForFree: true,
           keywords: demo.keywords.join(','),

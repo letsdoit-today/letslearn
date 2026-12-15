@@ -1,4 +1,4 @@
-export type WorkEnergyMode = 'work' | 'energy';
+export type WorkEnergyMode = 'work' | 'energy' | 'efficiency';
 
 export type ForceDirection = 'same' | 'perpendicular';
 
@@ -11,6 +11,7 @@ export interface WorkEnergyParams {
   mass: number;
   height: number;
   friction: number;
+  incline: number;
 }
 
 export interface WorkState {
@@ -29,6 +30,18 @@ export interface EnergyState {
   internal: number;
   speed: number;
   conserved: boolean;
+}
+
+export interface EfficiencyState {
+  gravity: number;
+  inclineDeg: number;
+  inclineLength: number;
+  appliedForce: number;
+  frictionForce: number;
+  usefulWork: number;
+  extraWork: number;
+  totalWork: number;
+  efficiency: number;
 }
 
 export interface WorkEnergyPreset {
@@ -69,13 +82,21 @@ export const FRICTION_MIN = 0;
 export const FRICTION_MAX = 0.5;
 export const FRICTION_STEP = 0.1;
 
+export const INCLINE_MIN = 15;
+export const INCLINE_MAX = 60;
+export const INCLINE_STEP = 5;
+
 /** 固定量程：功最大 100 N × 10 m = 1000 J，功率最大 1000 W */
 export const WORK_MAX = FORCE_MAX * DISTANCE_MAX;
 export const POWER_MAX = WORK_MAX;
 
+/** 斜面机械效率量程：G h 最大 50 N × 5 m = 250 J，θ = 15°、μ = 0.5 时 W总 约 717 J，统一取 750 J */
+export const EFFICIENCY_TOTAL_WORK_MAX = 750;
+
 export const MODE_LABELS: Record<WorkEnergyMode, string> = {
   work: '做功',
   energy: '机械能',
+  efficiency: '斜面机械效率',
 };
 
 export const DIRECTION_LABELS: Record<ForceDirection, string> = {
@@ -119,6 +140,35 @@ export function computeEnergy(params: WorkEnergyParams): EnergyState {
   };
 }
 
+/**
+ * 斜面机械效率：把物体沿倾角 θ 的斜面拉上高度 h。
+ * 有用功 W有 = G h；斜面长 s = h / sinθ；额外功 W额 = f s = μ G cosθ · s；
+ * 总功 W总 = F s = (G sinθ + μ G cosθ) s；η = W有 / W总 = 1 / (1 + μ cotθ)。
+ * 效率只与倾角与摩擦因数有关，与物重无关；μ = 0 时 η = 100%。
+ */
+export function computeEfficiency(params: WorkEnergyParams): EfficiencyState {
+  const rad = (params.incline * Math.PI) / 180;
+  const sin = Math.sin(rad);
+  const cos = Math.cos(rad);
+  const gravity = params.mass * G;
+  const inclineLength = sin > 0 ? params.height / sin : 0;
+  const frictionForce = params.friction * gravity * cos;
+  const appliedForce = gravity * sin + frictionForce;
+  const usefulWork = gravity * params.height;
+  const totalWork = appliedForce * inclineLength;
+  return {
+    gravity,
+    inclineDeg: params.incline,
+    inclineLength,
+    appliedForce,
+    frictionForce,
+    usefulWork,
+    extraWork: frictionForce * inclineLength,
+    totalWork,
+    efficiency: totalWork > 0 ? usefulWork / totalWork : 0,
+  };
+}
+
 export const WORK_ENERGY_DEFAULT_PARAMS: WorkEnergyParams = {
   mode: 'work',
   force: 40,
@@ -128,27 +178,33 @@ export const WORK_ENERGY_DEFAULT_PARAMS: WorkEnergyParams = {
   mass: 2,
   height: 4,
   friction: 0.2,
+  incline: 30,
 };
 
 export const WORK_ENERGY_PRESETS: WorkEnergyPreset[] = [
   {
     id: 'push-box',
     label: '省力推箱',
-    params: { mode: 'work', force: 30, distance: 6, time: 6, direction: 'same', mass: 2, height: 4, friction: 0.2 },
+    params: { mode: 'work', force: 30, distance: 6, time: 6, direction: 'same', mass: 2, height: 4, friction: 0.2, incline: 30 },
   },
   {
     id: 'fast-work',
     label: '快速做功',
-    params: { mode: 'work', force: 60, distance: 4, time: 2, direction: 'same', mass: 2, height: 4, friction: 0.2 },
+    params: { mode: 'work', force: 60, distance: 4, time: 2, direction: 'same', mass: 2, height: 4, friction: 0.2, incline: 30 },
   },
   {
     id: 'smooth-incline',
     label: '光滑斜面',
-    params: { mode: 'energy', force: 40, distance: 5, time: 5, direction: 'same', mass: 2, height: 4, friction: 0 },
+    params: { mode: 'energy', force: 40, distance: 5, time: 5, direction: 'same', mass: 2, height: 4, friction: 0, incline: 30 },
   },
   {
     id: 'rough-incline',
     label: '粗糙斜面',
-    params: { mode: 'energy', force: 40, distance: 5, time: 5, direction: 'same', mass: 2, height: 4, friction: 0.4 },
+    params: { mode: 'energy', force: 40, distance: 5, time: 5, direction: 'same', mass: 2, height: 4, friction: 0.4, incline: 30 },
+  },
+  {
+    id: 'incline-efficiency',
+    label: '斜面效率',
+    params: { mode: 'efficiency', force: 40, distance: 5, time: 5, direction: 'same', mass: 2, height: 4, friction: 0.3, incline: 30 },
   },
 ];

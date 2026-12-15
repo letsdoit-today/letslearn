@@ -31,24 +31,20 @@ const CONFIG = {
   topPos: -245,
   bottomPos: -21,
   risingSpeed: 6,
-  criticalTolerance: 1,
   g: 9.8,
   massDefault: 10,
   massMin: 1,
   massMax: 20,
-  muDefault: 0.5,
-  muMin: 0,
-  muMax: 1,
   thetaDefault: 24,
+  roughness: 0.5,
 };
 
-type Phase = 'static' | 'critical' | 'sliding' | 'rising';
+type Phase = 'static' | 'sliding' | 'rising';
 
 interface SimState {
   theta: number;
   thetaRad: number;
   mass: number;
-  mu: number;
   phase: Phase;
   blockPos: number;
   velocity: number;
@@ -60,41 +56,31 @@ interface SimState {
 
 const PHASE_TEXT: Record<Phase, string> = {
   static: '静止',
-  critical: '临界',
   sliding: '下滑',
   rising: '上滑',
 };
 
 const EXAM_TIPS = [
   {
-    title: '临界角 tanθc = μ',
-    body: '临界角是物体「恰好开始下滑」的倾角。μ = 0.5 时 θc ≈ 26.6°，倾角一旦超过它，重力沿斜面的分力就大于最大静摩擦力，物体开始下滑。',
+    title: '摩擦力方向与相对运动相反',
+    body: '物体沿斜面下滑时，摩擦力沿斜面向上；用「初速度上滑」让它冲上斜面，摩擦力立刻反向、沿斜面向下。判断方向只看物体相对斜面往哪边动，与物体本身是上升还是下降无关。',
   },
   {
-    title: '临界角与质量无关',
-    body: '质量加倍时，下滑分力 Gx = mg sinθ 与最大静摩擦 μN = μmg cosθ 同比例加倍，两者之比仍是 tanθ 与 μ 的比较，所以 θc 不变。把质量滑块来回拖动，临界斜面纹丝不动。',
+    title: '静止的物体也可能受摩擦力',
+    body: '物体停在斜面上不动，并不代表没有摩擦力。此时摩擦力恰好与「让它想往下滑的那部分重力」等大反向，把物体按住；把倾角慢慢调小，会看到这个摩擦力读数一起变小。',
   },
   {
-    title: '静止时 f = Gx，不是 μN',
-    body: '静摩擦力是「按需供给」的：物体不动时 f 恰好等于下滑分力 Gx，只有即将滑动时才达到最大值 μN。把「当前摩擦力」与「最大静摩擦」两个读数对照看，静止时前者总是更小。',
-  },
-  {
-    title: '摩擦力方向看相对运动趋势',
-    body: '物体下滑时摩擦力沿斜面向上；用「初速度上滑」让物体冲上斜面，摩擦力立刻反向、沿斜面向下。方向永远与相对运动（或趋势）相反，与物体是否在动无关。',
+    title: '压力越大，摩擦力越大',
+    body: '接触面越粗糙、物体对斜面的压力越大，摩擦力就越大。把质量滑块往上拖，物体对斜面的压力随之变大，摩擦力读数也跟着变大，这就是「搬重物更难按住」的道理。',
   },
   {
     title: '斜面越陡越容易下滑',
-    body: '倾角增大时 Gx = mg sinθ 增大、N = mg cosθ 减小，于是「拉你下滑的力」变大而「能提供的最大摩擦」变小，两头同时发力。这就是陡坡更难站稳的定量解释。',
+    body: '倾角增大时，物体压在斜面上的力变小，而沿斜面向下拽它的力变大，两头同时朝「容易下滑」的方向变化。所以陡坡比缓坡更难站稳。',
   },
-];
-
-const MU_TABLE = [
-  { mu: 0.1, thetaC: 5.7 },
-  { mu: 0.2, thetaC: 11.3 },
-  { mu: 0.3, thetaC: 16.7 },
-  { mu: 0.5, thetaC: 26.6 },
-  { mu: 0.8, thetaC: 38.7 },
-  { mu: 1.0, thetaC: 45.0 },
+  {
+    title: '上滑比下滑更难',
+    body: '物体上滑时，摩擦力和重力沿斜面的分力都朝下、方向一致，减速很快；下滑时两者方向相反，加速度小得多。同一条斜面，上去和下来的感受完全不同。',
+  },
 ];
 
 const FrictionInclinedPlane: React.FC = () => {
@@ -105,7 +91,6 @@ const FrictionInclinedPlane: React.FC = () => {
 
   const [theta, setTheta] = useState(CONFIG.thetaDefault);
   const [mass, setMass] = useState(CONFIG.massDefault);
-  const [mu, setMu] = useState(CONFIG.muDefault);
   const [phase, setPhase] = useState<Phase>('static');
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -114,7 +99,7 @@ const FrictionInclinedPlane: React.FC = () => {
     calculateInclinedPlaneForces({
       mass: CONFIG.massDefault,
       g: CONFIG.g,
-      mu: CONFIG.muDefault,
+      mu: CONFIG.roughness,
       angleRad: (CONFIG.thetaDefault * Math.PI) / 180,
       isSliding: false,
     }),
@@ -124,7 +109,6 @@ const FrictionInclinedPlane: React.FC = () => {
     theta: CONFIG.thetaDefault,
     thetaRad: (CONFIG.thetaDefault * Math.PI) / 180,
     mass: CONFIG.massDefault,
-    mu: CONFIG.muDefault,
     phase: 'static',
     blockPos: CONFIG.topPos,
     velocity: 0,
@@ -136,19 +120,13 @@ const FrictionInclinedPlane: React.FC = () => {
 
   const snapRef = useRef<{
     plank: G;
-    ghost: G;
-    ghostLabel: Text;
     block: G;
     vecG: Path;
     vecN: Path;
     vecF: Path;
-    vecGx: Path;
-    vecGy: Path;
     labelG: Text;
     labelN: Text;
     labelF: Text;
-    labelGx: Text;
-    labelGy: Text;
   } | null>(null);
 
   const computeForces = useCallback((state: SimState, kinetic: boolean): InclinedPlaneForces => {
@@ -156,7 +134,7 @@ const FrictionInclinedPlane: React.FC = () => {
     return calculateInclinedPlaneForces({
       mass: state.mass,
       g: CONFIG.g,
-      mu: state.mu,
+      mu: CONFIG.roughness,
       angleRad: state.thetaRad,
       isSliding: kinetic && !rising,
       isRising: rising,
@@ -165,19 +143,11 @@ const FrictionInclinedPlane: React.FC = () => {
 
   const draw = useCallback(() => {
     if (!snapRef.current) return;
-    const { plank, ghost, ghostLabel, block, vecG, vecN, vecF, vecGx, vecGy, labelG, labelN, labelF, labelGx, labelGy } =
-      snapRef.current;
+    const { plank, block, vecG, vecN, vecF, labelG, labelN, labelF } = snapRef.current;
     const state = stateRef.current;
     const physics = computeForces(state, state.phase === 'sliding' || state.phase === 'rising');
-    const thetaCDeg = (physics.thetaC * 180) / Math.PI;
 
     plank.transform(new Matrix().translate(CONFIG.pivotX, CONFIG.pivotY).rotate(state.theta, CONFIG.pivotX, CONFIG.pivotY));
-    ghost.transform(new Matrix().translate(CONFIG.pivotX, CONFIG.pivotY).rotate(thetaCDeg, CONFIG.pivotX, CONFIG.pivotY));
-
-    const ghostEndX = CONFIG.pivotX - CONFIG.plankLength * Math.cos(physics.thetaC);
-    const ghostEndY = CONFIG.pivotY - CONFIG.plankLength * Math.sin(physics.thetaC);
-    ghostLabel.attr({ x: ghostEndX, y: ghostEndY - 12 });
-
     block.transform({ translateX: state.blockPos, translateY: 0 });
 
     const scale = CONFIG.vectorScale;
@@ -191,8 +161,6 @@ const FrictionInclinedPlane: React.FC = () => {
     const frictionSign = state.phase === 'rising' ? 1 : -1;
 
     vecG.plot(`M${cx},${cy} l${gx},${gy}`);
-    vecGx.plot(`M${cx},${cy} l${gx},0`);
-    vecGy.plot(`M${cx},${cy} l0,${gy}`);
     vecN.plot(`M${cx},${cy} l0,${-nLen}`);
     vecF.plot(`M${cx},${cy + CONFIG.blockSize / 2} l${frictionSign * fLen},0`);
 
@@ -203,8 +171,6 @@ const FrictionInclinedPlane: React.FC = () => {
     };
 
     place(labelG, cx + gx, cy + gy + offset);
-    place(labelGx, cx + gx + offset, cy);
-    place(labelGy, cx - offset, cy + gy / 2);
     place(labelN, cx, cy - nLen - offset);
     place(labelF, cx + frictionSign * (fLen + offset), cy + CONFIG.blockSize / 2);
   }, [computeForces]);
@@ -215,7 +181,6 @@ const FrictionInclinedPlane: React.FC = () => {
     setForces(computeForces(state, kinetic));
     setTheta(state.theta);
     setMass(state.mass);
-    setMu(state.mu);
     setPhase(state.phase);
     setPlaying(state.playing && !state.paused);
     setPaused(state.paused);
@@ -230,7 +195,7 @@ const FrictionInclinedPlane: React.FC = () => {
       state.lastTs = ts;
 
       if (!state.paused) {
-        if (state.phase === 'static' || state.phase === 'critical') {
+        if (state.phase === 'static') {
           if (state.playing) {
             state.theta = Math.min(CONFIG.maxAngle, state.theta + CONFIG.angleRate * dt);
             state.thetaRad = (state.theta * Math.PI) / 180;
@@ -238,14 +203,9 @@ const FrictionInclinedPlane: React.FC = () => {
           }
 
           const check = computeForces(state, false);
-          const thetaCDeg = (check.thetaC * 180) / Math.PI;
           if (check.Gx > check.fMax) {
             state.phase = 'sliding';
             state.velocity = 0;
-          } else if (Math.abs(state.theta - thetaCDeg) <= CONFIG.criticalTolerance) {
-            state.phase = 'critical';
-          } else {
-            state.phase = 'static';
           }
         } else {
           const physics = computeForces(state, true);
@@ -295,11 +255,8 @@ const FrictionInclinedPlane: React.FC = () => {
   const refresh = useCallback(() => {
     const state = stateRef.current;
     const check = computeForces(state, false);
-    const thetaCDeg = (check.thetaC * 180) / Math.PI;
     if (state.phase !== 'sliding' && state.phase !== 'rising') {
-      if (check.Gx > check.fMax) state.phase = 'sliding';
-      else if (Math.abs(state.theta - thetaCDeg) <= CONFIG.criticalTolerance) state.phase = 'critical';
-      else state.phase = 'static';
+      state.phase = check.Gx > check.fMax ? 'sliding' : 'static';
     }
     state.lastTs = null;
     sync();
@@ -319,26 +276,6 @@ const FrictionInclinedPlane: React.FC = () => {
       }),
     );
     staticLayer.add(s.circle(12).center(CONFIG.pivotX, CONFIG.pivotY).fill(palette.objectStroke));
-
-    const ghost = s.group();
-    ghost
-      .rect(CONFIG.plankLength, 14)
-      .move(-CONFIG.plankLength, -7)
-      .radius(3.5)
-      .attr({
-        fill: 'none',
-        stroke: palette.plankStroke,
-        'stroke-width': 1.4,
-        'stroke-opacity': 0.7,
-        'stroke-dasharray': '8,6',
-      });
-    const ghostLabel = s
-      .text('临界斜面 θc')
-      .attr({ x: 0, y: 0, 'text-anchor': 'end' })
-      .fill(palette.plankStroke)
-      .font({ size: '12px' });
-    staticLayer.add(ghost);
-    staticLayer.add(ghostLabel);
 
     const plank = s.rect(CONFIG.plankLength, 14).move(-CONFIG.plankLength, -7).radius(3.5).attr({
       fill: palette.plank,
@@ -372,10 +309,8 @@ const FrictionInclinedPlane: React.FC = () => {
     const vecG = createArrow(palette.forceGravity);
     const vecN = createArrow(palette.forceNormal);
     const vecF = createArrow(palette.forceFriction);
-    const vecGx = createArrow(palette.forceComponent, 0.75);
-    const vecGy = createArrow(palette.forceComponent, 0.45);
 
-    blockLayer.add(vecG).add(vecN).add(vecF).add(vecGx).add(vecGy);
+    blockLayer.add(vecG).add(vecN).add(vecF);
 
     const createLabel = (text: string, color: string, opacity = 1) =>
       s
@@ -393,27 +328,10 @@ const FrictionInclinedPlane: React.FC = () => {
     const labelG = createLabel('G', palette.forceGravity);
     const labelN = createLabel('N', palette.forceNormal);
     const labelF = createLabel('f', palette.forceFriction);
-    const labelGx = createLabel('Gx', palette.forceComponent, 0.75);
-    const labelGy = createLabel('Gy', palette.forceComponent, 0.45);
 
-    blockLayer.add(labelG).add(labelN).add(labelF).add(labelGx).add(labelGy);
+    blockLayer.add(labelG).add(labelN).add(labelF);
 
-    snapRef.current = {
-      plank: plankLayer,
-      ghost,
-      ghostLabel,
-      block: blockLayer,
-      vecG,
-      vecN,
-      vecF,
-      vecGx,
-      vecGy,
-      labelG,
-      labelN,
-      labelF,
-      labelGx,
-      labelGy,
-    };
+    snapRef.current = { plank: plankLayer, block: blockLayer, vecG, vecN, vecF, labelG, labelN, labelF };
 
     draw();
   });
@@ -465,7 +383,6 @@ const FrictionInclinedPlane: React.FC = () => {
       theta: CONFIG.thetaDefault,
       thetaRad: (CONFIG.thetaDefault * Math.PI) / 180,
       mass: CONFIG.massDefault,
-      mu: CONFIG.muDefault,
       phase: 'static',
       blockPos: CONFIG.topPos,
       velocity: 0,
@@ -475,7 +392,6 @@ const FrictionInclinedPlane: React.FC = () => {
       lastTs: null,
     };
     setMass(CONFIG.massDefault);
-    setMu(CONFIG.muDefault);
     refresh();
   };
 
@@ -500,12 +416,6 @@ const FrictionInclinedPlane: React.FC = () => {
     refresh();
   };
 
-  const handleMuChange = (value: number) => {
-    const state = stateRef.current;
-    state.mu = value;
-    refresh();
-  };
-
   const handleRising = () => {
     const state = stateRef.current;
     state.playing = false;
@@ -519,31 +429,27 @@ const FrictionInclinedPlane: React.FC = () => {
     startLoop();
   };
 
-  const thetaCDeg = (forces.thetaC * 180) / Math.PI;
   const isKinetic = phase === 'sliding' || phase === 'rising';
   const phaseText = phase === 'sliding' && reachedBottom ? '到达底端' : PHASE_TEXT[phase];
 
   const kpiItems: KpiItem[] = [
     { label: '倾角 θ', value: `${theta.toFixed(1)}°` },
-    { label: '临界角 θc', value: `${thetaCDeg.toFixed(1)}°`, hint: `tanθc = μ = ${mu.toFixed(2)}` },
-    { label: '下滑分力 Gx', value: `${forces.Gx.toFixed(1)} N`, color: palette.forceComponent },
-    { label: '最大静摩擦 f_max', value: `${forces.fMax.toFixed(1)} N` },
-    { label: '当前摩擦力 f', value: `${forces.f.toFixed(1)} N`, color: palette.forceFriction },
+    { label: '支持力 N', value: `${forces.N.toFixed(1)} N`, color: palette.forceNormal, hint: '斜面受到的压力与它等大' },
+    { label: '重力 G', value: `${forces.G.toFixed(1)} N`, color: palette.forceGravity, hint: `G = mg，m = ${mass.toFixed(0)} kg` },
+    { label: '摩擦力 f', value: `${forces.f.toFixed(1)} N`, color: palette.forceFriction },
     {
       label: '运动状态',
       value: phaseText,
-      hint: isKinetic ? `a = ${Math.abs(forces.accel).toFixed(2)} m/s²` : `f / f_max = ${forces.fMax > 0 ? (forces.f / forces.fMax * 100).toFixed(0) : 0}%`,
+      hint: isKinetic ? '摩擦力与相对运动方向相反' : '摩擦力与下滑趋势相反',
     },
   ];
 
   const chipTone =
     phase === 'sliding'
       ? 'bg-red-100 text-red-700'
-      : phase === 'critical'
-        ? 'bg-amber-100 text-amber-700'
-        : phase === 'rising'
-          ? 'bg-sky-100 text-sky-700'
-          : 'bg-white/90 text-slate-700';
+      : phase === 'rising'
+        ? 'bg-sky-100 text-sky-700'
+        : 'bg-white/90 text-slate-700';
 
   return (
     <DemoPage
@@ -551,21 +457,23 @@ const FrictionInclinedPlane: React.FC = () => {
       description={demo.description}
       principles={
         <>
-          <PrincipleCard title="斜面受力分析" variant="slate">
-            物体在斜面上受重力 G、支持力 N 与摩擦力 f。重力可正交分解为沿斜面的下滑分力 Gx = mg sinθ 与垂直斜面的分力 Gy = mg cosθ，画布上同时画出这两个分力。
+          <PrincipleCard title="斜面上的三个力" variant="slate">
+            物体在斜面上受三个力：竖直向下的重力 G、垂直斜面向上的支持力 N、沿斜面的摩擦力 f。画布上把这三个力都画了出来，拖动倾角可以看到它们的长短变化。
           </PrincipleCard>
-          <PrincipleCard title="静摩擦与滑动摩擦" variant="slate">
-            静止时静摩擦力按需供给，f = Gx，只要不超过最大值 μN；当 Gx 超过 μN 时物体开始下滑，摩擦力变为滑动摩擦力 f = μN。
+          <PrincipleCard title="摩擦力方向" variant="slate">
+            摩擦力的方向总与物体相对斜面的运动方向相反。物体下滑时摩擦力沿斜面向上；点「初速度上滑」，摩擦力立刻反向、沿斜面向下。
           </PrincipleCard>
-          <PrincipleCard title="临界条件" variant="slate">
-            临界角 θc 满足 tanθc = μ。倾角小于 θc 时物体静止，大于 θc 时下滑；θc 只由摩擦系数决定，与物体质量无关。
+          <PrincipleCard title="影响摩擦力大小的因素" variant="slate">
+            摩擦力的大小与物体对斜面的压力、接触面的粗糙程度有关。压力越大、接触面越粗糙，摩擦力越大。把质量滑块往上拖，支持力读数变大，摩擦力读数也随之变大。
+          </PrincipleCard>
+          <PrincipleCard title="静止时也有摩擦力" variant="slate">
+            物体停在斜面上不动时，摩擦力并不为零，它恰好与让物体下滑的力等大反向。倾角越小，这个摩擦力越小；倾角大到一定程度，物体就滑下去了。
           </PrincipleCard>
         </>
       }
       reference={
         <>
-          参考常量：重力 G = {forces.G.toFixed(1)} N ｜ 支持力 N = {forces.N.toFixed(1)} N ｜ 垂直分力 Gy ={' '}
-          {forces.Gy.toFixed(1)} N（G 由质量与 g 决定，N、Gy 随倾角变化，此处不再重复进入 KPI）
+          参考常量：重力 G = {forces.G.toFixed(1)} N ｜ 支持力 N = {forces.N.toFixed(1)} N（G 由质量与 g 决定，N 随倾角变化，此处不再重复进入 KPI）
         </>
       }
       extra={
@@ -591,37 +499,6 @@ const FrictionInclinedPlane: React.FC = () => {
               ))}
             </div>
           </div>
-
-          <div className="rounded-lg border p-4 space-y-3">
-            <h2 className="text-lg font-semibold">摩擦系数与临界角对照表</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="py-2 pr-4 font-medium">摩擦系数 μ</th>
-                    {MU_TABLE.map((row) => (
-                      <th key={row.mu} className="py-2 pr-4 font-medium">
-                        {row.mu.toFixed(1)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="py-2 pr-4 text-muted-foreground">临界角 θc</td>
-                    {MU_TABLE.map((row) => (
-                      <td key={row.mu} className="py-2 pr-4 font-mono">
-                        {row.thetaC.toFixed(1)}°
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              把摩擦系数滑块调到 0 即为光滑斜面，此时 θc = 0°，物体在任意倾角下都会下滑，加速度为 g sinθ。本页只覆盖斜面与摩擦；抛体运动、碰撞、弹簧振子与圆周运动不在本页范围内。
-            </p>
-          </div>
         </div>
       }
     >
@@ -629,7 +506,6 @@ const FrictionInclinedPlane: React.FC = () => {
         <SimulationCanvas svgRef={svgRef} viewBox="0 0 700 500">
           <div className={`absolute left-4 top-4 rounded px-2 py-1 text-sm font-bold ${chipTone}`}>
             {phaseText}
-            {phase === 'critical' ? '：即将下滑' : ''}
             {phase === 'rising' ? '：摩擦力已反向' : ''}
           </div>
         </SimulationCanvas>
@@ -670,15 +546,6 @@ const FrictionInclinedPlane: React.FC = () => {
               step={1}
               onValueChange={handleMassChange}
               formatValue={(v) => `${v.toFixed(0)} kg`}
-            />
-            <ParamSlider
-              label="摩擦系数 μ"
-              value={mu}
-              min={CONFIG.muMin}
-              max={CONFIG.muMax}
-              step={0.05}
-              onValueChange={handleMuChange}
-              formatValue={(v) => v.toFixed(2)}
             />
           </div>
 

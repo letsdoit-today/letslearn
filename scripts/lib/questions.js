@@ -11,6 +11,7 @@ import rehypeStringify from 'rehype-stringify';
 import 'katex/contrib/mhchem';
 
 import { rootDir, readDemos } from '../demo-sources.js';
+import { readTopics } from './hubs.js';
 
 const QUESTIONS_DIR = path.join(rootDir, 'src', 'questions');
 const PUBLIC_DIR = path.join(rootDir, 'public');
@@ -363,6 +364,8 @@ export function collectPapers() {
   const warnings = [];
   const demos = readDemos();
   const demoMap = new Map(demos.map(demo => [demo.slug, demo]));
+  // 试卷归属的章节显示名由 topics.json 派生，demos.json 只存 topicSlug
+  const topicTitleBySlug = new Map(readTopics().map(topic => [topic.slug, topic.title]));
   const dirs = listPaperDirs();
 
   const allQuestions = [];
@@ -434,7 +437,7 @@ export function collectPapers() {
     papers.push({
       slug,
       name: demo.name,
-      topic: demo.topic || '其他',
+      topic: (demo.topicSlug && topicTitleBySlug.get(demo.topicSlug)) || '其他',
       category: demo.category,
       path: `/papers/${slug}/`,
       printPath: `/papers/${slug}/print/`,

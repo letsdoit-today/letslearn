@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { 
-  LayoutDashboard, 
+import {
+  LayoutDashboard,
   Beaker,
   ChevronDown,
   ChevronRight,
@@ -11,6 +11,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Mail,
+  type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,7 +25,9 @@ import {
 import { Link, useLocation } from 'react-router-dom';
 import { cn, normalizePath } from '@/lib/utils';
 import Demos, { Demo } from '@/lib/Meta';
-import { getHubByTopic, hubs } from '@/lib/hubs';
+import { getHubByTopicSlug, hubs } from '@/lib/hubs';
+import { topicTitleBySlug } from '@/lib/hubConfig';
+import { stageOrder } from '@/lib/site';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const CONTACT = {
@@ -38,19 +41,60 @@ interface LayoutProps {
 }
 
 interface TopicGroup {
+  slug: string;
   title: string;
   demos: Demo[];
 }
 
+interface SubjectGroup {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  items: Demo[];
+}
+
+interface StageSubject extends SubjectGroup {
+  topics: TopicGroup[];
+}
+
+interface StageGroup {
+  stage: string;
+  subjects: StageSubject[];
+  total: number;
+}
+
+// 分组键用章节 slug（而非标题）：拆章后两个学段可以有同名章节，标题作键会把它们并成一组
 const groupByTopic = (items: Demo[]): TopicGroup[] => {
   const map = new Map<string, Demo[]>();
   items.forEach((item) => {
-    const topic = item.topic || '其他';
-    if (!map.has(topic)) map.set(topic, []);
-    map.get(topic)!.push(item);
+    const topicSlug = item.topicSlug || 'other';
+    if (!map.has(topicSlug)) map.set(topicSlug, []);
+    map.get(topicSlug)!.push(item);
   });
-  return Array.from(map.entries()).map(([title, demos]) => ({ title, demos }));
+  return Array.from(map.entries()).map(([slug, demos]) => ({
+    slug,
+    title: topicTitleBySlug(slug) ?? '其他',
+    demos,
+  }));
 };
+
+// 学段是手风琴分组头，不参与缩进：它的子级（学科）与它左对齐，缩进从学科这一层开始。
+// 学段内没有成员的学科不渲染：高中目前只有物理，数学、化学、生物都不会出现空分支
+const buildStageGroups = (subjects: SubjectGroup[]): StageGroup[] =>
+  stageOrder.map((stage) => {
+    const stageSubjects = subjects
+      .map((subject) => ({
+        ...subject,
+        items: subject.items.filter((item) => item.stage === stage),
+      }))
+      .filter((subject) => subject.items.length > 0)
+      .map((subject) => ({ ...subject, topics: groupByTopic(subject.items) }));
+    return {
+      stage,
+      subjects: stageSubjects,
+      total: stageSubjects.reduce((sum, subject) => sum + subject.items.length, 0),
+    };
+  }).filter((group) => group.total > 0);
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
@@ -58,7 +102,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [expandedGroups, setExpandedGroups] = useState<string[]>(['physics']);
+  // 学段是互斥手风琴：同时只展开一个学段，默认展开初中；学科与章节各自独立折叠
+  const [openStage, setOpenStage] = useState<string>(stageOrder[0]);
+  const [collapsedSubjects, setCollapsedSubjects] = useState<string[]>([]);
   const [collapsedTopics, setCollapsedTopics] = useState<string[]>([]);
   const [qrOpen, setQrOpen] = useState(false);
   const qrTriggerRef = useRef<HTMLButtonElement>(null);
@@ -89,7 +135,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const getBreadcrumb = () => {
     const demo = Demos.find(d => normalizePath(d.path) === normalizePath(path));
     if (demo) {
-      const hub = getHubByTopic(demo.topic);
+      const hub = getHubByTopicSlug(demo.topicSlug);
       return {
         hub: hub
           ? { path: hub.path, label: `${hub.stage}${hub.categoryLabel}${hub.topic}` }
@@ -109,30 +155,30 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   const breadcrumb = getBreadcrumb();
 
-  const toggleGroup = (groupId: string) => {
-    setExpandedGroups(prev => 
-      prev.includes(groupId) 
-        ? prev.filter(id => id !== groupId)
-        : [...prev, groupId]
+  const toggleCollapsed = (
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+    key: string,
+  ) => {
+    setter(prev =>
+      prev.includes(key)
+        ? prev.filter(item => item !== key)
+        : [...prev, key]
     );
   };
 
-  const toggleTopic = (topicKey: string) => {
-    setCollapsedTopics(prev =>
-      prev.includes(topicKey)
-        ? prev.filter(key => key !== topicKey)
-        : [...prev, topicKey]
-    );
-  };
+  const toggleStage = (stage: string) => setOpenStage(prev => (prev === stage ? '' : stage));
+  const toggleSubject = (subjectKey: string) => toggleCollapsed(setCollapsedSubjects, subjectKey);
+  const toggleTopic = (topicKey: string) => toggleCollapsed(setCollapsedTopics, topicKey);
 
-  // 进入某个演示页时，自动展开它所属的子类，避免子类折叠后看不到当前位置
+  // 进入某个演示页时，自动展开它所在的学段（手风琴）、学科与章节，避免折叠后看不到当前位置
   useEffect(() => {
     const demo = Demos.find(d => normalizePath(d.path) === normalizePath(path));
     if (!demo) return;
-    const topicKey = `${demo.category}:${demo.topic || '其他'}`;
-    setCollapsedTopics(prev =>
-      prev.includes(topicKey) ? prev.filter(key => key !== topicKey) : prev
-    );
+    const subjectKey = `${demo.stage}:${demo.category}`;
+    const topicKey = `${demo.stage}:${demo.category}:${demo.topicSlug || 'other'}`;
+    setOpenStage(demo.stage);
+    setCollapsedSubjects(prev => prev.filter(key => key !== subjectKey));
+    setCollapsedTopics(prev => prev.filter(key => key !== topicKey));
   }, [path]);
 
   // 二维码放大浮层：Esc 关闭，打开时把焦点移入浮层
@@ -177,10 +223,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       group.items = Demos.filter(d => d.category === group.id);
   });
 
-  const groupedMenu = menuGroups.map(group => ({
-    ...group,
-    topics: groupByTopic(group.items),
-  }));
+  const stageGroups = buildStageGroups(menuGroups);
 
   return (
     <div className="h-dvh overflow-hidden bg-background flex">
@@ -218,86 +261,114 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </Button>
           </Link>
           
-          {groupedMenu.map((group) => (
-            <div key={group.id} className="mb-2">
-              <Button 
-                variant="ghost" 
-                className="w-full justify-between hover:bg-transparent px-2 font-semibold text-muted-foreground"
-                onClick={() => toggleGroup(group.id)}
-              >
-                <span className="flex items-center">
-                  <group.icon className="w-4 h-4 mr-2" />
-                  {group.title}
-                  {group.items.length > 0 && (
+          {stageGroups.map((stageGroup) => {
+            const stageExpanded = openStage === stageGroup.stage;
+
+            return (
+              <div key={stageGroup.stage} className="mb-2">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-between hover:bg-transparent px-2 font-semibold text-muted-foreground"
+                  onClick={() => toggleStage(stageGroup.stage)}
+                >
+                  <span className="flex items-center">
+                    {stageGroup.stage}
                     <span className="ml-2 text-xs font-normal text-muted-foreground/70">
-                      {group.items.length}
+                      {stageGroup.total}
                     </span>
+                  </span>
+                  {stageExpanded ? (
+                    <ChevronDown className="w-4 h-4" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4" />
                   )}
-                </span>
-                {expandedGroups.includes(group.id) ? (
-                  <ChevronDown className="w-4 h-4" />
-                ) : (
-                  <ChevronRight className="w-4 h-4" />
-                )}
-              </Button>
-              
-              {expandedGroups.includes(group.id) && (
-                <div className="mt-1 ml-4 space-y-1 border-l pl-2">
-                  {group.items.length > 0 ? (
-                    group.topics.map((topic) => {
-                      const topicKey = `${group.id}:${topic.title}`;
-                      const isCollapsible = group.topics.length > 1;
-                      const isExpanded = !collapsedTopics.includes(topicKey);
+                </Button>
+
+                {stageExpanded && (
+                  <div className="mt-1 space-y-1">
+                    {stageGroup.subjects.map((subject) => {
+                      const subjectKey = `${stageGroup.stage}:${subject.id}`;
+                      const subjectExpanded = !collapsedSubjects.includes(subjectKey);
 
                       return (
-                        <div key={topicKey} className="space-y-1">
-                          {isCollapsible && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="w-full justify-between px-2 h-7 text-xs font-medium text-muted-foreground hover:bg-muted/60"
-                              onClick={() => toggleTopic(topicKey)}
-                            >
-                              <span className="truncate">{topic.title}</span>
-                              <span className="flex items-center gap-1 text-[11px] text-muted-foreground/70">
-                                {topic.demos.length}
-                                {isExpanded ? (
-                                  <ChevronDown className="w-3 h-3" />
-                                ) : (
-                                  <ChevronRight className="w-3 h-3" />
-                                )}
+                        <div key={subject.id} className="space-y-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full justify-between px-2 h-7 text-xs font-semibold text-muted-foreground hover:bg-muted/60"
+                            onClick={() => toggleSubject(subjectKey)}
+                          >
+                            <span className="flex min-w-0 items-center">
+                              <subject.icon className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                              <span className="truncate">{subject.title}</span>
+                              <span className="ml-1.5 text-[11px] font-normal text-muted-foreground/70">
+                                {subject.items.length}
                               </span>
-                            </Button>
-                          )}
+                            </span>
+                            {subjectExpanded ? (
+                              <ChevronDown className="w-3 h-3 shrink-0" />
+                            ) : (
+                              <ChevronRight className="w-3 h-3 shrink-0" />
+                            )}
+                          </Button>
 
-                          {(!isCollapsible || isExpanded) && (
-                            <div className={cn("space-y-1", isCollapsible && "ml-2")}>
-                              {topic.demos.map((item) => (
-                                <Link key={item.path} to={item.path} onClick={closeMobileSidebar}>
-                                  <Button 
-                                    variant={normalizePath(path) === normalizePath(item.path) ? "secondary" : "ghost"} 
-                                    size="sm"
-                                    className={cn("w-full justify-start", normalizePath(path) === normalizePath(item.path) && "bg-secondary")}
-                                  >
-                                    <item.icon className="w-4 h-4 mr-2" />
-                                    <span className="truncate">{item.name}</span>
-                                  </Button>
-                                </Link>
-                              ))}
+                          {subjectExpanded && (
+                            <div className="mt-1 ml-4 space-y-1 border-l pl-2">
+                              {subject.topics.map((topic) => {
+                                const topicKey = `${subjectKey}:${topic.slug}`;
+                                const isCollapsible = subject.topics.length > 1;
+                                const isExpanded = !collapsedTopics.includes(topicKey);
+
+                                return (
+                                  <div key={topicKey} className="space-y-1">
+                                    {isCollapsible && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="w-full justify-between px-2 h-7 text-xs font-medium text-muted-foreground hover:bg-muted/60"
+                                        onClick={() => toggleTopic(topicKey)}
+                                      >
+                                        <span className="truncate">{topic.title}</span>
+                                        <span className="flex items-center gap-1 text-[11px] text-muted-foreground/70">
+                                          {topic.demos.length}
+                                          {isExpanded ? (
+                                            <ChevronDown className="w-3 h-3" />
+                                          ) : (
+                                            <ChevronRight className="w-3 h-3" />
+                                          )}
+                                        </span>
+                                      </Button>
+                                    )}
+
+                                    {(!isCollapsible || isExpanded) && (
+                                      <div className={cn("space-y-1", isCollapsible && "ml-2")}>
+                                        {topic.demos.map((item) => (
+                                          <Link key={item.path} to={item.path} onClick={closeMobileSidebar}>
+                                            <Button
+                                              variant={normalizePath(path) === normalizePath(item.path) ? "secondary" : "ghost"}
+                                              size="sm"
+                                              className={cn("w-full justify-start", normalizePath(path) === normalizePath(item.path) && "bg-secondary")}
+                                            >
+                                              <item.icon className="w-4 h-4 mr-2" />
+                                              <span className="truncate">{item.name}</span>
+                                            </Button>
+                                          </Link>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
                       );
-                    })
-                  ) : (
-                    <div className="px-4 py-2 text-xs text-muted-foreground italic">
-                      暂无内容
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
         {/* 联系我：二维码缩略图，点击放大供扫码 */}
         <div className="p-3 border-t mt-auto">

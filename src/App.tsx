@@ -31,10 +31,17 @@ import Buoyancy from './demos/Buoyancy';
 import WorkEnergy from './demos/WorkEnergy';
 import Pulley from './demos/Pulley';
 import MotionGraph from './demos/MotionGraph';
+import VtGraph from './demos/VtGraph';
+import InclinedPlaneForceAnalysis from './demos/InclinedPlaneForceAnalysis';
 import BalancingEquations from './demos/BalancingEquations';
 import AcidBasePh from './demos/AcidBasePh';
 import MetalActivity from './demos/MetalActivity';
 import ParticleModel from './demos/ParticleModel';
+import FrictionFactors from './demos/FrictionFactors';
+import AtmosphericPressure from './demos/AtmosphericPressure';
+import IceMeltingLevel from './demos/IceMeltingLevel';
+import PressureCutting from './demos/PressureCutting';
+import ForceDiagram from './demos/ForceDiagram';
 import { PaperPage } from './components/paper/PaperPage';
 import { PaperPrintPage } from './components/paper/PaperPrintPage';
 import Demos from './lib/Meta';
@@ -67,10 +74,17 @@ const demoComponents: Record<string, ComponentType> = {
   'work-energy': WorkEnergy,
   pulley: Pulley,
   'motion-graph': MotionGraph,
+  'vt-graph': VtGraph,
+  'inclined-plane-force-analysis': InclinedPlaneForceAnalysis,
   'balancing-equations': BalancingEquations,
   'acid-base-ph': AcidBasePh,
   'metal-activity': MetalActivity,
   'particle-model': ParticleModel,
+  'friction-factors': FrictionFactors,
+  'atmospheric-pressure': AtmosphericPressure,
+  'ice-melting-level': IceMeltingLevel,
+  'pressure-cutting': PressureCutting,
+  'force-diagram': ForceDiagram,
 };
 
 function App() {

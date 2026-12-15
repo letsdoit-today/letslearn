@@ -1,4 +1,4 @@
-export type PulleyDevice = 'fixed' | 'movable' | 'group2' | 'group4';
+export type PulleyDevice = 'fixed' | 'movable' | 'group2' | 'group3' | 'group4';
 
 export interface PulleyParams {
   device: PulleyDevice;
@@ -47,6 +47,7 @@ export const DEVICE_INFO: Record<PulleyDevice, PulleyDeviceInfo> = {
   fixed: { label: '定滑轮', segments: 1, hint: '定滑轮 n = 1：不省力也不省距离，只改变施力方向' },
   movable: { label: '动滑轮', segments: 2, hint: '动滑轮 n = 2：省一半力，但绳端要多移动一倍距离' },
   group2: { label: '两段滑轮组', segments: 2, hint: '两段滑轮组 n = 2：由 2 段绳承担物重' },
+  group3: { label: '三段滑轮组', segments: 3, hint: '三段滑轮组 n = 3：自由端由站在动滑轮上的人向下拉，3 段绳承担物重' },
   group4: { label: '四段滑轮组', segments: 4, hint: '四段滑轮组 n = 4：由 4 段绳承担物重，最省力' },
 };
 
@@ -87,6 +88,13 @@ export const PULLEY_DEFAULT_PARAMS: PulleyParams = {
   pulleyWeight: 10,
   height: 2,
 };
+
+/** 滑轮组可选的绳段数：与装置 id 一一对应，n = 1 对应定滑轮、n = 2 也可由动滑轮实现 */
+export const GROUP_SEGMENT_OPTIONS: { segments: 2 | 3 | 4; device: PulleyDevice; label: string }[] = [
+  { segments: 2, device: 'group2', label: 'n = 2' },
+  { segments: 3, device: 'group3', label: 'n = 3' },
+  { segments: 4, device: 'group4', label: 'n = 4' },
+];
 
 export const PULLEY_PRESETS: PulleyPreset[] = [
   { id: 'fixed', label: '定滑轮', params: { device: 'fixed', load: 100, pulleyWeight: 10, height: 2 } },

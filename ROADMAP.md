@@ -108,6 +108,8 @@
 | `add-middle-school-chemistry` | 化学 P0/P1：配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型 | 已完成（proposal / 4 specs / design / tasks） | 已完成 |
 | `fix-demo-engagement-blockers` | 参与度专项：`air-water-refraction` 参数同步与全反射闭环、`friction-inclined-plane` 默认态、两页元数据、布局验证视口与首屏可达性 | 已完成（proposal / 3 specs / design / 19 项 tasks） | 已完成并归档（剩余项见第 7 节） |
 | `grow-search-acquisition` | 搜索侧内容与内链：30 页正文 + FAQ 结构化数据、章节 hub 页、相关演示与三段面包屑、构建链路与校验扩展 | 已完成（proposal / 4 specs / design / 30 项 tasks） | 已完成（待补 GSC 验证文件） |
+| `split-topic-by-stage` | 学段拆分：运动图像与斜面摩擦各拆初中/高中两页、电磁学按学段重划、新增 3 项构建期断言 | 已完成（proposal / specs / design / tasks） | 已完成（全量验收通过） |
+| `layer-nav-by-stage` | 学段导航分层：侧栏以学段为第一层的三层折叠（章节标签取裸标题）、首页按学段分节、相关推荐同学段优先、演示页学段徽标 | 已完成（proposal / 1 spec / design / 23 项 tasks） | 已完成（全量验收通过，2 条跨簇告警遗留） |
 
 > `add-photosynthesis-respiration` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-photosynthesis-respiration/`，主规格落在 `openspec/specs/photosynthesis-respiration/spec.md`；它把生物学科从「遗传」推进到「代谢」，以昼夜光照循环 + 光合/呼吸速率曲线讲清「净速率 = 光合 − 呼吸」与光补偿点。
 > `add-mendel-inheritance` 已实施，主规格落在 `openspec/specs/mendel-inheritance/spec.md`（归档后生效）；它是生物学科的首个条目，同时验证了 `category: "biology"` 的归类链路与侧栏「生物」分组可用。
@@ -126,34 +128,38 @@
 
 | 学科 | 小学 | 初中 | 高中 | 合计 |
 | --- | --- | --- | --- | --- |
-| 数学 | 0 | 1 | 0 | **1** |
-| 物理 | 1 | 20 | 5 | **22** |
+| 数学 | 0 | 2 | 0 | **2** |
+| 物理 | 0 | 19 | 5 | **24** |
 | 化学 | 0 | 5 | 0 | **5** |
 | 地理 | 0 | 0 | 0 | **0** |
 | 生物 | 0 | 2 | 0 | **2** |
 
-物理的 22 个 demo 中，有 3 个同时适用初中与高中（斜面摩擦、空气-水折射、磁铁插入线圈）、1 个同时适用初中与小学（平面镜成像），故分学段计数之和大于总数。
+change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「初中」或「高中」，且必须与所属章节一致，因此分学段计数之和等于总数 33。此前的跨段条目已拆成独立页面或改为单学段口径：斜面摩擦拆为 `friction-inclined-plane`（初中）+ `inclined-plane-force-analysis`（高中），运动图像拆为 `motion-graph`（初中 s-t）+ `vt-graph`（高中 v-t），空气-水折射与磁铁插入线圈改登记为「高中」，电磁感应改登记为「初中」。`plane-mirror-imaging` 的 `stage` 为「初中」，小学仅是可读人群而非登记学段，故小学列计 0。
+
+`acid-base-ph` 与 `acid-base-salt` 章节在 `layer-nav-by-stage` 之后又改判回「初中」：初中化学考纲里「酸碱中和与 pH」本就属初中内容，`split-topic-by-stage` 当初把它按「定量滴定曲线」的难度口径登记为高中，属于口径误判。改判后高中化学归零，侧栏「高中」只剩物理一个学科。
 
 按「初中优先 + 缺口最大」两个条件，本轮先补**初中化学**（溶解度曲线，见 3.2 节），随后补**初中生物**（孟德尔遗传与光合作用-呼吸作用，见 3.4 节）与**初中数学**（二次函数图像与参数，见 3.1 节）。仅剩**地理**未开工，候选清单保留在 3.3 节以防遗漏。初中段剩余条目的目标日期统一见第 0 节。
 
 ---
 
-## 2. 物理（现有 22 个 demo）
+## 2. 物理（现有 24 个 demo）
 
 `[x]` 已完成　`[ ]` 未开始　括号内为学段
 
-### 2.1 力学 9/13
+### 2.1 力学 11/15
 
 | 状态 | 条目 | 学段 | slug |
 | --- | --- | --- | --- |
 | [x] | 球体落液（浮力/流体阻力） | 初中 | `falling-ball` |
-| [x] | 斜面摩擦（临界角/受力分解/上滑反向） | 初中 / 高中 | `friction-inclined-plane` |
+| [x] | 斜面摩擦（摩擦力方向/影响因素/初速度上滑） | 初中 | `friction-inclined-plane` |
+| [x] | 斜面受力分析与临界角（正交分解/tanθ=μ） | 高中 | `inclined-plane-force-analysis` |
 | [x] | 杠杆力矩 | 初中 | `lever-balance` |
 | [x] | 压强（固体 / 液体） | 初中 | `pressure` |
 | [x] | 浮力与阿基米德原理 | 初中 | `buoyancy` |
 | [x] | 功和机械能 | 初中 | `work-energy` |
 | [x] | 滑轮组与机械效率 | 初中 | `pulley` |
-| [x] | 机械运动与速度图像 | 初中 | `motion-graph` |
+| [x] | 机械运动与 s-t 图像 | 初中 | `motion-graph` |
+| [x] | v-t 图像与加速度（斜率/面积/反向运动） | 高中 | `vt-graph` |
 | [x] | 单摆/简谐振动 | 高中 | `pendulum-oscillation` |
 | [ ] | 抛体运动 | 高中 | — |
 | [ ] | 碰撞/动量守恒 | 高中 | — |
@@ -162,11 +168,30 @@
 
 > 2026-12-02 → 12-04 的 5 条初中力学条目（change `add-middle-school-mechanics`）已全部上线：压强（固体 / 液体）、浮力与阿基米德原理、功和机械能、滑轮组与机械效率、机械运动与速度图像。此前力学缺口不在「数量」而在「初中段覆盖」：压强与浮力只有 `falling-ball` 沾到浮力一角，功、机械能、滑轮组、机械运动整段空白；本轮补齐后初中力学核心考点闭合。
 
+力学 11 页的页面标题清单（change `split-topic-by-stage` 落地后，与 `demos.json` 的 `title` 逐条一致；`stage` 取自同条目的 `stage` 字段）：
+
+| slug | stage | title |
+| --- | --- | --- |
+| `falling-ball` | 初中 | 初中物理球体落入液体：重力、浮力与流体阻力（可调密度） |
+| `friction-inclined-plane` | 初中 | 初中物理斜面摩擦实验：摩擦力方向与影响因素（可调倾角） |
+| `inclined-plane-force-analysis` | 高中 | 高中物理斜面受力分析与临界角：tanθ=μ 判据与动摩擦因数（可调倾角） |
+| `lever-balance` | 初中 | 初中物理杠杆平衡实验：力臂与杠杆平衡条件（可拖砝码） |
+| `pendulum-oscillation` | 高中 | 高中物理单摆与简谐振动：周期公式 T=2π√(l/g)（可调摆长） |
+| `pressure` | 初中 | 初中物理固体压强与液体压强：p=F/S 与 p=ρgh（可调深度） |
+| `buoyancy` | 初中 | 初中物理浮力与阿基米德原理：称重法与浮沉条件（可调密度） |
+| `work-energy` | 初中 | 初中物理功和机械能：W=Fs、P=W/t 与能量转化（场景切换） |
+| `pulley` | 初中 | 初中物理滑轮与滑轮组：F=(G+G动)/n 与机械效率（可调绕法） |
+| `motion-graph` | 初中 | 初中物理机械运动与速度图像：s-t 图像与速度计算（可调时间） |
+| `vt-graph` | 高中 | 高中物理匀变速直线运动 v-t 图像：斜率与面积（可调加速度） |
+
+> 学段一致性：`pendulum-oscillation` 的正文与画布都在简谐振动层面（回复力、等时性、`T=2π√(l/g)`），登记为「高中」，已迁入 `mechanics-senior` 章节，因此它与章节标题的学段口径不再冲突——此前「高中页挂在初中力学 hub 下」的遗留问题已随本章节拆分消除。
+
+
 ### 2.2 光学 6 个 demo + 1 待建（专题详见第 4 节）
 
 | 状态 | 条目 | 学段 | slug |
 | --- | --- | --- | --- |
-| [x] | 空气-水折射（斯涅尔/全反射/菲涅尔） | 初中 / 高中 | `air-water-refraction` |
+| [x] | 空气-水折射（斯涅尔/全反射/菲涅尔） | 高中 | `air-water-refraction` |
 | [x] | 凸透镜成像规律（可拖动/动画演示） | 初中 | `convex-lens` |
 | [x] | 凸透镜光具座实验（焦距可调/可拖光屏找清晰像/遮挡透镜） | 初中 | `convex-lens` |
 | [x] | 凹透镜成像规律（虚焦点/三条特殊光线/光屏不可承接） | 初中 | `concave-lens` |
@@ -188,8 +213,8 @@
 | [x] | 电功率与焦耳定律 | 初中 | `electric-power` |
 | [x] | 家庭电路与安全用电 | 初中 | `household-circuit` |
 | [x] | 电流的磁效应与电磁铁 | 初中 | `electromagnet` |
-| [x] | 电磁感应（导体棒切割磁感线） | 高中 | `electromagnetic-induction` |
-| [x] | 磁铁插入/拔出线圈 | 初中 / 高中 | `magnet-coil-induction` |
+| [x] | 电磁感应（导体棒切割磁感线） | 初中 | `electromagnetic-induction` |
+| [x] | 磁铁插入/拔出线圈 | 高中 | `magnet-coil-induction` |
 | [ ] | 库仑定律/电场 | 高中 | — |
 | [ ] | 磁场/洛伦兹力 | 高中 | — |
 
@@ -221,6 +246,66 @@
 | [ ] | 声现象（音调 / 响度 / 音色） | 初中 | `sound` |
 
 > 新增章节。声现象是初中物理必考但此前完全空白的一段（音调与频率、响度与振幅、音色的区别），2026-12-12 落地，目标日期见第 0 节。
+
+### 2.7 章节页（hub）清单
+
+`MIN_HUB_MEMBERS = 3`：成员数 ≥3 的章节才产出 `/topic/<slug>/` 页并进入 sitemap，不足 3 的只作为 `topicSlug` 的登记项存在。change `split-topic-by-stage` 落地后的实际分布：
+
+| 章节 slug | title | stage | 成员数 | hub 页 |
+| --- | --- | --- | --- | --- |
+| `mechanics` | 力学 | 初中 | 8 | 有 |
+| `mechanics-senior` | 力学 | 高中 | 3 | 有（恰好达到门槛线） |
+| `optics` | 光学 | 初中 | 5 | 有 |
+| `electromagnetism` | 电磁学 | 初中 | 6 | 有 |
+| `optics-senior` | 光学 | 高中 | 1 | 无 |
+| `electromagnetism-senior` | 电磁学 | 高中 | 1 | 无 |
+
+物理章节 6 个 → 4 个有页 + 2 个无页。化学、生物、数学的 8 个章节（`solution`、`chemical-formula`、`acid-base-salt`、`particle-model`、`metal-replacement`、`genetics`、`metabolism`、`function`）成员数均 ≤2，同样不产出页面。
+
+> 力学拆分结果：原 `mechanics` 的 9 个成员中，`pendulum-oscillation`（高中）迁入 `mechanics-senior`，`friction-inclined-plane` 与 `motion-graph` 改为初中单学段口径；新增的 `inclined-plane-force-analysis` 与 `vt-graph`（高中）补入 `mechanics-senior`。最终 `mechanics` 8 成员、`mechanics-senior` 3 成员。
+>
+> `mechanics-senior` 恰好卡在最小成员数门槛线上（3/3）：再删一条就会退回「有章节、无页面」的状态，且 sitemap 会同步少一条 URL。后续若调整成员归属，必须同时复核 `npm run sitemap` 的条数与 hub 页清单，不能只看 `demos.json`。
+>
+> 计划偏差记录：`tasks.md` 7.5 原写「sitemap 由 37 增至 39」、7.7 原写「4 个章节页 + 3 个无页章节」，两者都按「`mechanics-senior` 仍不足 3 成员」估算。实际拆分给 `mechanics-senior` 补了 2 条高中页，成员数达到 3，因此它产出 hub 页，sitemap 实际为 40 条、无页高中章节为 2 个。以本条记录为准。
+
+拆分带出的三条待办（本 change 不处理，须在对应 change 开工前先定口径）：
+
+1. `add-mechanics-longtail-demos`（抛体、碰撞/动量守恒、弹簧振子、圆周运动）：关键词边界需重新确定——这些条目全部是高中段，应直接进 `mechanics-senior`，其关键词不得与 `vt-graph` / `inclined-plane-force-analysis` / `pendulum-oscillation` 在力学簇内重复，且不能再借用初中版已占用的词。
+2. `add-mechanics-papers`（力学出卷）：出卷口径需按拆分后确认——初中卷只能从 `mechanics` 的 8 个成员取题，高中卷从 `mechanics-senior` 取题，跨段共用页（拆分前的那种）已不存在，卷内题源不能混学段。
+3. `upgrade-topic-hubs`（章节页正文）：力学章节内容需拆成两份——`mechanics` 与 `mechanics-senior` 同名「力学」但学段不同，`intro` 与正文必须各写一份，不能共用同一段文案。
+
+### 2.8 首页学段分节的内容量落差
+
+change `layer-nav-by-stage` 落地后，首页的章节入口与演示卡片各拆成「初中」「高中」两节。`acid-base-ph` 改判回初中后，实际读数是 **初中 28 : 高中 5**（章节入口 3 : 1），比 `layer-nav-by-stage` 的 proposal/design 里估的「24 : 9」落差更大——高中条目实为 5 条：`inclined-plane-force-analysis`、`pendulum-oscillation`、`vt-graph`、`air-water-refraction`、`magnet-coil-induction`。
+
+| 分节 | 演示卡片 | 章节入口 |
+| --- | --- | --- |
+| 初中 | 28 | 3（`mechanics`、`optics`、`electromagnetism`） |
+| 高中 | 5 | 1（`mechanics-senior`） |
+
+视觉后果：高中节只占一行卡片，读者一眼就能看出「高中内容明显偏少」。这不是布局问题，是内容缺口的真实反映，本 change 有意不用筛选器或折叠掩盖它（折叠会让本就不多的高中内容更看不见）。补内容方向：
+
+- 力学高中段（`add-mechanics-longtail-demos`）：抛体运动、碰撞/动量守恒、弹簧振子、圆周运动——这 4 条全部进 `mechanics-senior`，同时把该章节从「恰好 3 成员」推离门槛线。
+- 电磁学高中段：库仑定律/电场、磁场/洛伦兹力——先补到 3 成员，`electromagnetism-senior` 才会产出 hub 页。
+- 光学高中段：目前 `optics-senior` 只有 `air-water-refraction` 1 条，波动光学（干涉/衍射/偏振）任一条落地都能把它推近门槛。
+- 化学高中段：改判后为 0。盐类水解、弱电解质电离平衡、沉淀溶解平衡等真正的高中口径条目落地后才能重建「高中 → 化学」分支。
+- 数学与生物的高中段目前为 0，属长线；数学侧已有三角函数图像变换、圆锥曲线、导数与切线三条候选（见 3.1）。
+
+> `acid-base-ph` 的学段登记已复核并改判为「初中」（`acid-base-salt` 章节随之改判），首页落差因此从 27 : 6 变为 28 : 5，侧栏「高中」下的化学分支消失、只剩物理 5 条。改判理由是初中化学考纲里「酸碱中和与 pH」属初中内容，`split-topic-by-stage` 当时按「定量滴定曲线」的难度口径登记为高中属于误判；副作用是高中内容缺口更明显，需靠上面列出的高中化学条目补回。
+
+### 2.9 侧栏的三层结构
+
+`layer-nav-by-stage` 实施中侧栏方案发生过两次调整。
+
+**第一次是层级反转**：最初保持「学科 → 章节 → 演示」两级、在跨学段同名时给章节标签加「初中/高中」前缀，随后改为「学段 → 学科 → 章节 → 演示」三层，学段成为第一层分组，章节标签回到裸标题。理由是标签前缀把学段信息压进章节名，侧栏会出现一排以学段词开头的标题，读者要先读前缀才知道自己在哪个学段；而且同一学科下初高中章节仍是并排兄弟，学段没有成为可折叠的组织维度。
+
+**第二次是学段层改手风琴且不参与缩进**：学段不是一棵树的层级，而是「分组头 + 手风琴」。同时只展开一个学段（默认初中），它的子级（学科）与分组头左对齐，缩进从学科这一层开始算——即学科 → 章节 → 演示仍是原来的三级缩进，学段没有额外增加一级缩进宽度。这样既保留了「学段是第一层选择」的组织方式，又不会因为多一层嵌套把演示名挤窄。
+
+折叠状态：学段是互斥的单个 `openStage`（默认 `stageOrder[0]`，即初中；再点已展开的学段会收起），学科键 `${stage}:${category}`、章节键 `${stage}:${category}:${topicSlug}` 各自独立。进入演示页时自动把 `openStage` 设为该页学段，并展开对应学科与章节。空分组整层不渲染——高中目前只有物理（5），数学、化学、生物都不会出现空分支。
+
+代价是同一时刻只有一个学段可见，高中内容在侧栏默认不可见（点一下「高中」才展开）。这是手风琴的固有取舍：换来的是侧栏高度从「两段全展开」的 40 余行降到只渲染一段，`npm run verify:layout` 全路由通过。首页的演示卡片区仍是两段全列，高中内容在首页可见。
+
+学段顺序的唯一来源是 `src/lib/site.ts` 的 `stageOrder`，侧栏与首页分节共用；新增学段只需改这一处，否则侧栏会静默丢掉不在 `stageOrder` 里的学段（`seo:check` 已加一条断言兜住这种数据错配）。
 
 ---
 
@@ -477,7 +562,8 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 
 | 优先级 | 议题 | 现状与依据 | 建议做法 | 建议 change |
 | --- | --- | --- | --- | --- |
-| P1 | 全站元数据补齐 | 30 条里 24 条仍无 `title`；14 条关键词少于均值 8.87（最低 5 条） | 按 `convex-lens` 的「动画演示（可拖动）」句式逐条补 `title`，关键词补到 9–10 条 | 并入下一个 demo change |
+| P1 | 全站元数据补齐 | 已随 change `optimize-mechanics-metadata` 收口：31 条全部有 `title`，31 条关键词均 ≥ 8 条（共 312 个，均值 10.06），泛词黑名单（11 个）零命中 | 已落地；后续新增 demo 由 `npm run seo:check` 的六项元数据断言兜底 | 已完成 |
+| P2 | 跨簇重复关键词 | change `split-topic-by-stage` 已清掉电磁学三条（`电磁感应` / `法拉第定律` / `楞次定律`）：初中页改声明「电磁感应现象、导体棒切割磁感线、右手定则、发电机原理」，高中页改声明「法拉第电磁感应定律、楞次定律、磁通量变化率」。仍余 2 条：`函数图像` 被 `quadratic-function-graph` 与 `linear-function-graph` 共用；`化学方程式` 被 `balancing-equations` 与 `metal-activity` 共用。`npm run seo:check` 对这两条只打印告警 | 由后续内容梳理统一改写，按「一个词只由一页承接」重新分配；不跨学科顺手改，避免改动面扩散到非本 change 的页面 | 待排期 |
 | P2 | 重绘范式回归 | 全站 30 个演示的重绘范式已普查完毕，仅 `air-water-refraction` 存在混合写法导致的闭包陈旧，其余均为单一范式 | 保留第 6 节新增的「交互闭环」检查项，新增 demo 时逐条核对 | 流程项，不单开 change |
 
 > 「页面内链与推荐位」（原 P1，建议 change `add-related-demos`）已随 `grow-search-acquisition` 落地，不再排期：每页底部「相关演示」按同 topic 优先派生 3 条，面包屑升级为三段可点击，成员数 ≥3 的 topic 自动产出 hub 页并双向互链。
