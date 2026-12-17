@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -395,6 +396,9 @@ const SeriesParallelCircuits: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">切换接法并拖动电阻滑块</span>，对比串联与并联时电压、电流的分配方式。
+          </OperationHint>
           <h3 className="text-lg font-semibold">接法切换</h3>
           <div className="grid grid-cols-2 gap-2">
             {(['series', 'parallel'] as CircuitMode[]).map((mode) => (

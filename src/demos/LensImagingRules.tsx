@@ -6,6 +6,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { calculateThinLens, imageTypeText } from '@/lib/physics/lens';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
 import { buildDemoSEO, getDemoBySlug } from '@/lib/Meta';
@@ -372,6 +373,9 @@ const LensImagingRules: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-3">
+          <OperationHint kind="tap">
+            <span className="font-semibold">点选五种物距情形</span>，观察像的虚实、大小、位置以及对应的应用。
+          </OperationHint>
           <h3 className="font-semibold text-lg">五种物距情形</h3>
           <div className="space-y-2">
             {CASES.map((item) => (

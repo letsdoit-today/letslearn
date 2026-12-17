@@ -6,6 +6,7 @@ import { useSVGScene } from '@/hooks/useSVGScene';
 import { useSimulation } from '@/hooks/useSimulation';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -461,17 +462,15 @@ const PendulumOscillation: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动摆长或改变释放角滑块</span>，观察周期只随摆长变化、与摆球质量无关。
+          </OperationHint>
           <h3 className="font-semibold text-lg">实验控制</h3>
           <DemoControls
             isPlaying={sim.isRunning}
             onToggle={sim.toggle}
             onReset={sim.reset}
-            hoverTip={
-              <>
-                点击自动演示。两摆同时释放，几秒后开始错拍。
-                <p className="font-bold">也可以拖动下方时间轴</p>观察任意时刻。
-              </>
-            }
+            hoverTip="点击自动演示：两摆同时释放，几秒后开始错拍。"
           />
 
           <div className="space-y-3">

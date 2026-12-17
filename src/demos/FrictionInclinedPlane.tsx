@@ -7,6 +7,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { calculateInclinedPlaneForces, type InclinedPlaneForces } from '@/lib/physics/inclinedPlane';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
 import { DemoControls } from '@/components/demo/DemoControls';
@@ -514,18 +515,16 @@ const FrictionInclinedPlane: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动倾角滑块</span>接管运动，或点自动演示与「初速度上滑」，观察摩擦力方向的反转。
+          </OperationHint>
           <h3 className="font-semibold text-lg">实验控制</h3>
           <DemoControls
             isPlaying={playing}
             onToggle={handleToggle}
             onReset={handleReset}
             playLabel={paused ? '继续' : '自动演示'}
-            hoverTip={
-              <>
-                点击自动演示，倾角会从 0° 匀速抬升；
-                <p className="font-bold">随时拖动下方倾角滑块接管，或点「初速度上滑」观察摩擦力反向。</p>
-              </>
-            }
+            hoverTip="点击自动演示，倾角会从 0° 匀速抬升。"
           />
 
           <div className="space-y-3">

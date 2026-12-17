@@ -6,7 +6,7 @@
 
 **站点定位：** 面向小学、初中、高中的交互式理科演示平台。
 **覆盖学科：** 数学 / 物理 / 化学 / 地理 / 生物。
-**当前状态：** 已上线的 30 个 demo 中，物理 22 个、化学 5 个、生物 2 个、数学 1 个；地理仍未开工。
+**当前状态：** 已上线的 38 个 demo 中，物理 29 个、化学 5 个、生物 2 个、数学 2 个；地理仍未开工。
 
 ## 优先级约定
 
@@ -106,10 +106,19 @@
 | `add-quadratic-function-graph` | 数学·函数 P0：二次函数图像与参数（纯滑块参数驱动） | 已完成（proposal / specs / design / tasks） | 已完成 |
 | `add-middle-school-mechanics` | 物理·力学 P0/P1：压强、浮力、功和机械能、滑轮组、机械运动 | 已完成（proposal / 5 specs / design / tasks） | 已完成 |
 | `add-middle-school-chemistry` | 化学 P0/P1：配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型 | 已完成（proposal / 4 specs / design / tasks） | 已完成 |
-| `fix-demo-engagement-blockers` | 参与度专项：`air-water-refraction` 参数同步与全反射闭环、`friction-inclined-plane` 默认态、两页元数据、布局验证视口与首屏可达性 | 已完成（proposal / 3 specs / design / 19 项 tasks） | 已完成并归档（剩余项见第 7 节） |
-| `grow-search-acquisition` | 搜索侧内容与内链：30 页正文 + FAQ 结构化数据、章节 hub 页、相关演示与三段面包屑、构建链路与校验扩展 | 已完成（proposal / 4 specs / design / 30 项 tasks） | 已完成（待补 GSC 验证文件） |
-| `split-topic-by-stage` | 学段拆分：运动图像与斜面摩擦各拆初中/高中两页、电磁学按学段重划、新增 3 项构建期断言 | 已完成（proposal / specs / design / tasks） | 已完成（全量验收通过） |
-| `layer-nav-by-stage` | 学段导航分层：侧栏以学段为第一层的三层折叠（章节标签取裸标题）、首页按学段分节、相关推荐同学段优先、演示页学段徽标 | 已完成（proposal / 1 spec / design / 23 项 tasks） | 已完成（全量验收通过，2 条跨簇告警遗留） |
+| `add-contact-qr` | 联系渠道：侧栏底部二维码缩略图 + 点击放大浮层 + 邮箱兜底（不公开微信号明文） | 已完成（proposal / 1 spec / design / 13 项 tasks） | 已完成并归档（2026-12-01） |
+| `integrate-search-indexing` | 搜索推送：`demo-sources.js` / `seo-targets.js` / `seo-push.js` 三件套，IndexNow 与百度普通收录双引擎、`changed` / `full` / `probe` 三模式 | 已完成（proposal / 1 spec / design / 24 项 tasks） | 已完成并归档（2026-12-04），产物后续由 `question-bank-papers` 扩到试卷 URL |
+| `fix-demo-engagement-blockers` | 参与度专项：`air-water-refraction` 参数同步与全反射闭环、`friction-inclined-plane` 默认态、两页元数据、布局验证视口与首屏可达性 | 已完成（proposal / 3 specs / design / 19 项 tasks） | 已完成并归档（2026-12-03，剩余项见第 7 节） |
+| `grow-search-acquisition` | 搜索侧内容与内链：30 页正文 + FAQ 结构化数据、章节 hub 页、相关演示与三段面包屑、构建链路与校验扩展 | 已完成（proposal / 4 specs / design / 30 项 tasks） | 已完成并归档（遗留项见 8.1） |
+| `improve-demo-retention` | 参与度专项：首屏折叠（原理区下沉 + 页头压缩）、三端埋点、收藏/分享/最近浏览、移动端 KPI 高度 | 已完成（proposal / 3 specs / design / 32 项 tasks） | 已完成并归档（遗留验收项见 7.3） |
+| `split-topic-by-stage` | 学段拆分：运动图像与斜面摩擦各拆初中/高中两页、电磁学按学段重划、新增 3 项构建期断言 | 已完成（proposal / 2 specs / design / 46 项 tasks） | 已完成并归档（2026-12-15，全量验收通过） |
+| `layer-nav-by-stage` | 学段导航分层：侧栏以学段为第一层的三层折叠（章节标签取裸标题）、首页按学段分节、相关推荐同学段优先、演示页学段徽标 | 已完成（proposal / 1 spec / design / 24 项 tasks） | 已完成并归档（2026-12-15，全量验收通过，2 条跨簇告警遗留） |
+| `optimize-mechanics-metadata` | 元数据与正文：`title` 全部含学段词、关键词去泛词并在力学簇内归属唯一、`description` 前 80 字含主关键词、正文新增「典型例题」、`educationalLevel` 由 `stage` 派生 | 已完成（proposal / 1 spec / design / 28 项 tasks） | 已完成并归档（2026-12-15，六项元数据断言进 `seo:check`） |
+| `question-bank-papers` | 题库与试卷：Markdown 题源 + 构建期 KaTeX 编译、`/papers/<slug>/` 网页版与 `/print/` 打印路由、构建期 PDF、A4 打印排版、演示页「本知识点练习」入口、sitemap 与推送集合纳入试卷 URL | 已完成（proposal / 5 specs / design / 30 项 tasks） | 已完成并归档（2026-12-15） |
+| `linear-function-graph` | 数学·函数 P0：一次函数图像与 k / b 的意义（等比方格纸、平行参考线、rise/run 探针） | 已完成（proposal / 1 spec / design / 15 项 tasks） | 已完成并归档（2026-12-15），数学 demo 1→2 |
+| `add-mechanics-longtail-demos` | 物理·力学长尾：受力分析作图、滑动摩擦力影响因素、大气压与托里拆利、冰块融化液面变化、柱体切割与叠加 | 已完成（proposal / 8 specs / design / 38 项 tasks） | 已完成并归档（2026-12-16），`mechanics` 成员 8→13 |
+| `add-mechanics-papers` | 力学出卷：`mechanics` 13 个初中成员各一卷、单卷题量上限与题型矩阵校验、卷首「返回演示」与考点清单 | 规划已完成（proposal / 2 specs / design / 36 项 tasks，均未勾选） | **未开始**（前置 `add-mechanics-longtail-demos` 已归档，可直接开工） |
+| `upgrade-topic-hubs` | 章节页正文：hub 公式速查 / 考点清单 / 学习顺序、化学跨 topic 归组出页、练习卷聚合区、标题与描述升级 | 规划已完成（proposal / 2 specs / design / 27 项 tasks，均未勾选） | **未开始**（练习卷聚合依赖 `add-mechanics-papers` 的 13 卷） |
 
 > `add-photosynthesis-respiration` 已实施并归档至 `openspec/changes/archive/2026-11-27-add-photosynthesis-respiration/`，主规格落在 `openspec/specs/photosynthesis-respiration/spec.md`；它把生物学科从「遗传」推进到「代谢」，以昼夜光照循环 + 光合/呼吸速率曲线讲清「净速率 = 光合 − 呼吸」与光补偿点。
 > `add-mendel-inheritance` 已实施，主规格落在 `openspec/specs/mendel-inheritance/spec.md`（归档后生效）；它是生物学科的首个条目，同时验证了 `category: "biology"` 的归类链路与侧栏「生物」分组可用。
@@ -121,6 +130,14 @@
 > `add-middle-school-chemistry` 的 4 个演示（配平与质量守恒、酸碱中和与 pH、金属活动性顺序、分子原子模型）已全部实施并通过站点登记、分享图、构建、布局校验、预渲染与端到端断言，已归档至 `openspec/changes/archive/2026-12-02-add-middle-school-chemistry/`，主规格落在 `openspec/specs/` 下对应的 4 个目录；它把初中化学由 1 个补到 5 个。
 > `optimize-friction-inclined-plane` 的 12 项任务已全部完成（倾角与质量滑块、临界斜面幽灵板、四态状态机、初速度上滑、6 项 KPI、考点速查区），并已归档至 `openspec/changes/archive/2026-11-30-optimize-friction-inclined-plane/`，主规格落在 `openspec/specs/friction-inclined-plane/spec.md`（归档前已与 delta 逐字一致，无需再同步）。
 > `fix-demo-engagement-blockers` 的 19 项任务已全部完成：物理层新增临界角与全反射判定，`air-water-refraction` 改用 ref 快照驱动重绘（修掉折射率闭包陈旧）、补齐全反射呈现与 5 项 KPI，`friction-inclined-plane` 默认倾角改为 24°，两页补齐 `title` 与关键词，布局验证脚本扩到 5 档视口并新增首屏可达性报告项。已归档至 `openspec/changes/archive/2026-12-03-fix-demo-engagement-blockers/`，主规格落在新建的 `openspec/specs/air-water-refraction/spec.md`，并向 `openspec/specs/friction-inclined-plane/spec.md` 与 `openspec/specs/demo-workspace-layout/spec.md` 合并了增量（`openspec validate --specs --strict` 29 项全通过）。该 change 未覆盖的参与度议题（首屏折叠、埋点、内链、其余页元数据）统一记入第 7 节。
+> `add-mechanics-longtail-demos` 的 5 个演示（受力分析作图、滑动摩擦力影响因素、大气压与托里拆利实验、冰块融化液面变化、柱体切割与叠加）已全部实施，已归档至 `openspec/changes/archive/2026-12-16-add-mechanics-longtail-demos/`，主规格落在 `openspec/specs/` 下 8 个目录（含对 `lever-balance`、`pulley`、`work-energy` 三份既有规格的增量）；`mechanics` 成员由 8 增至 13。
+> `optimize-mechanics-metadata` 的 28 项任务已全部完成，已归档至 `openspec/changes/archive/2026-12-15-optimize-mechanics-metadata/`，主规格落在 `openspec/specs/demo-page-seo/spec.md`；六项元数据断言并入 `npm run seo:check`，此后新增演示的元数据由构建期兜底。
+> `question-bank-papers` 的 30 项任务已全部完成，已归档至 `openspec/changes/archive/2026-12-15-question-bank-papers/`，主规格落在 `openspec/specs/` 下 `question-bank-content`、`topic-paper-pages`、`paper-print-layout`、`paper-pdf-export` 4 个新目录，并向 `search-index-submission` 合并了「URL 事实源纳入试卷」的增量。
+> `linear-function-graph` 的 15 项任务已全部完成，已归档至 `openspec/changes/archive/2026-12-15-linear-function-graph/`，主规格落在 `openspec/specs/linear-function-graph/spec.md`；数学 demo 由 1 增至 2。
+>
+> 上表已按 `openspec/changes/` 与 `openspec/changes/archive/` 的实际目录回填，覆盖 2026-12-01 起的全部 change（含当前两个 open 项）；`已完成并归档` 一律附归档日期。更早的 11-24～11-30 批次（平面镜成像、溶解度曲线、凸透镜与凹透镜成像、电磁感应、电磁铁、单摆、斜面摩擦优化等）见下方逐条说明。
+>
+> 当前仅 `add-mechanics-papers` 与 `upgrade-topic-hubs` 处于 open 状态且尚未动代码，其余均为已归档。两者的落地顺序为先出卷、再升级 hub，因为 hub 的练习卷聚合区直接读取 `add-mechanics-papers` 产出的 13 卷。
 
 ---
 
@@ -129,12 +146,12 @@
 | 学科 | 小学 | 初中 | 高中 | 合计 |
 | --- | --- | --- | --- | --- |
 | 数学 | 0 | 2 | 0 | **2** |
-| 物理 | 0 | 19 | 5 | **24** |
+| 物理 | 0 | 24 | 5 | **29** |
 | 化学 | 0 | 5 | 0 | **5** |
 | 地理 | 0 | 0 | 0 | **0** |
 | 生物 | 0 | 2 | 0 | **2** |
 
-change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「初中」或「高中」，且必须与所属章节一致，因此分学段计数之和等于总数 33。此前的跨段条目已拆成独立页面或改为单学段口径：斜面摩擦拆为 `friction-inclined-plane`（初中）+ `inclined-plane-force-analysis`（高中），运动图像拆为 `motion-graph`（初中 s-t）+ `vt-graph`（高中 v-t），空气-水折射与磁铁插入线圈改登记为「高中」，电磁感应改登记为「初中」。`plane-mirror-imaging` 的 `stage` 为「初中」，小学仅是可读人群而非登记学段，故小学列计 0。
+change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「初中」或「高中」，且必须与所属章节一致，因此分学段计数之和等于总数 38。此前的跨段条目已拆成独立页面或改为单学段口径：斜面摩擦拆为 `friction-inclined-plane`（初中）+ `inclined-plane-force-analysis`（高中），运动图像拆为 `motion-graph`（初中 s-t）+ `vt-graph`（高中 v-t），空气-水折射与磁铁插入线圈改登记为「高中」，电磁感应改登记为「初中」。`plane-mirror-imaging` 的 `stage` 为「初中」，小学仅是可读人群而非登记学段，故小学列计 0。
 
 `acid-base-ph` 与 `acid-base-salt` 章节在 `layer-nav-by-stage` 之后又改判回「初中」：初中化学考纲里「酸碱中和与 pH」本就属初中内容，`split-topic-by-stage` 当初把它按「定量滴定曲线」的难度口径登记为高中，属于口径误判。改判后高中化学归零，侧栏「高中」只剩物理一个学科。
 
@@ -142,11 +159,11 @@ change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「�
 
 ---
 
-## 2. 物理（现有 24 个 demo）
+## 2. 物理（现有 29 个 demo）
 
 `[x]` 已完成　`[ ]` 未开始　括号内为学段
 
-### 2.1 力学 11/15
+### 2.1 力学 16/20
 
 | 状态 | 条目 | 学段 | slug |
 | --- | --- | --- | --- |
@@ -161,6 +178,11 @@ change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「�
 | [x] | 机械运动与 s-t 图像 | 初中 | `motion-graph` |
 | [x] | v-t 图像与加速度（斜率/面积/反向运动） | 高中 | `vt-graph` |
 | [x] | 单摆/简谐振动 | 高中 | `pendulum-oscillation` |
+| [x] | 受力分析作图（逐力添加/错误画法对照） | 初中 | `force-diagram` |
+| [x] | 滑动摩擦力影响因素（压力/接触面/静摩擦临界） | 初中 | `friction-factors` |
+| [x] | 大气压与托里拆利实验（水银柱/连通器/流速） | 初中 | `atmospheric-pressure` |
+| [x] | 冰块融化液面变化（排开体积与液面升降） | 初中 | `ice-melting-level` |
+| [x] | 柱体切割与叠加（压力/压强/密度对比） | 初中 | `pressure-cutting` |
 | [ ] | 抛体运动 | 高中 | — |
 | [ ] | 碰撞/动量守恒 | 高中 | — |
 | [ ] | 弹簧振子 | 高中 | — |
@@ -168,7 +190,9 @@ change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「�
 
 > 2026-12-02 → 12-04 的 5 条初中力学条目（change `add-middle-school-mechanics`）已全部上线：压强（固体 / 液体）、浮力与阿基米德原理、功和机械能、滑轮组与机械效率、机械运动与速度图像。此前力学缺口不在「数量」而在「初中段覆盖」：压强与浮力只有 `falling-ball` 沾到浮力一角，功、机械能、滑轮组、机械运动整段空白；本轮补齐后初中力学核心考点闭合。
 
-力学 11 页的页面标题清单（change `split-topic-by-stage` 落地后，与 `demos.json` 的 `title` 逐条一致；`stage` 取自同条目的 `stage` 字段）：
+> 2026-12-16 的 5 条力学长尾条目（change `add-mechanics-longtail-demos`）已全部上线：受力分析作图、滑动摩擦力影响因素、大气压与托里拆利实验、冰块融化液面变化、柱体切割与叠加。`mechanics` 成员因此由 8 增至 13，本章节进度由 11/15 变为 16/20。
+
+力学 16 页的页面标题清单（change `split-topic-by-stage` 落地后，与 `demos.json` 的 `title` 逐条一致；`stage` 取自同条目的 `stage` 字段）：
 
 | slug | stage | title |
 | --- | --- | --- |
@@ -183,6 +207,11 @@ change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「�
 | `pulley` | 初中 | 初中物理滑轮与滑轮组：F=(G+G动)/n 与机械效率（可调绕法） |
 | `motion-graph` | 初中 | 初中物理机械运动与速度图像：s-t 图像与速度计算（可调时间） |
 | `vt-graph` | 高中 | 高中物理匀变速直线运动 v-t 图像：斜率与面积（可调加速度） |
+| `force-diagram` | 初中 | 初中物理受力分析作图：逐力添加与错误画法对照（可拖动力方向） |
+| `friction-factors` | 初中 | 初中物理滑动摩擦力影响因素：压力、接触面与静摩擦临界（可调砝码） |
+| `atmospheric-pressure` | 初中 | 初中物理大气压与托里拆利实验：水银柱、连通器与流速（可调倾角） |
+| `ice-melting-level` | 初中 | 初中物理冰块融化液面变化：排开体积与液面升降推理（可推进融化） |
+| `pressure-cutting` | 初中 | 初中物理柱体切割与叠加：压力、压强与密度对比（三种操作） |
 
 > 学段一致性：`pendulum-oscillation` 的正文与画布都在简谐振动层面（回复力、等时性、`T=2π√(l/g)`），登记为「高中」，已迁入 `mechanics-senior` 章节，因此它与章节标题的学段口径不再冲突——此前「高中页挂在初中力学 hub 下」的遗留问题已随本章节拆分消除。
 
@@ -253,7 +282,7 @@ change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「�
 
 | 章节 slug | title | stage | 成员数 | hub 页 |
 | --- | --- | --- | --- | --- |
-| `mechanics` | 力学 | 初中 | 8 | 有 |
+| `mechanics` | 力学 | 初中 | 13 | 有 |
 | `mechanics-senior` | 力学 | 高中 | 3 | 有（恰好达到门槛线） |
 | `optics` | 光学 | 初中 | 5 | 有 |
 | `electromagnetism` | 电磁学 | 初中 | 6 | 有 |
@@ -262,7 +291,9 @@ change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「�
 
 物理章节 6 个 → 4 个有页 + 2 个无页。化学、生物、数学的 8 个章节（`solution`、`chemical-formula`、`acid-base-salt`、`particle-model`、`metal-replacement`、`genetics`、`metabolism`、`function`）成员数均 ≤2，同样不产出页面。
 
-> 力学拆分结果：原 `mechanics` 的 9 个成员中，`pendulum-oscillation`（高中）迁入 `mechanics-senior`，`friction-inclined-plane` 与 `motion-graph` 改为初中单学段口径；新增的 `inclined-plane-force-analysis` 与 `vt-graph`（高中）补入 `mechanics-senior`。最终 `mechanics` 8 成员、`mechanics-senior` 3 成员。
+> 力学拆分结果：原 `mechanics` 的 9 个成员中，`pendulum-oscillation`（高中）迁入 `mechanics-senior`，`friction-inclined-plane` 与 `motion-graph` 改为初中单学段口径；新增的 `inclined-plane-force-analysis` 与 `vt-graph`（高中）补入 `mechanics-senior`。拆分当时 `mechanics` 为 8 成员、`mechanics-senior` 为 3 成员。
+>
+> 后续 `add-mechanics-longtail-demos`（2026-12-16 归档）新增 5 个初中力学演示（`force-diagram`、`friction-factors`、`atmospheric-pressure`、`ice-melting-level`、`pressure-cutting`），`mechanics` 由 8 增至 13；`mechanics-senior` 仍为 3。上表成员数已按归档后的实际值回填。
 >
 > `mechanics-senior` 恰好卡在最小成员数门槛线上（3/3）：再删一条就会退回「有章节、无页面」的状态，且 sitemap 会同步少一条 URL。后续若调整成员归属，必须同时复核 `npm run sitemap` 的条数与 hub 页清单，不能只看 `demos.json`。
 >
@@ -271,16 +302,18 @@ change `split-topic-by-stage` 落地后，每个演示的 `stage` 只能是「�
 拆分带出的三条待办（本 change 不处理，须在对应 change 开工前先定口径）：
 
 1. `add-mechanics-longtail-demos`（抛体、碰撞/动量守恒、弹簧振子、圆周运动）：关键词边界需重新确定——这些条目全部是高中段，应直接进 `mechanics-senior`，其关键词不得与 `vt-graph` / `inclined-plane-force-analysis` / `pendulum-oscillation` 在力学簇内重复，且不能再借用初中版已占用的词。
-2. `add-mechanics-papers`（力学出卷）：出卷口径需按拆分后确认——初中卷只能从 `mechanics` 的 8 个成员取题，高中卷从 `mechanics-senior` 取题，跨段共用页（拆分前的那种）已不存在，卷内题源不能混学段。
+2. `add-mechanics-papers`（力学出卷）：出卷口径需按拆分后确认——初中卷只能从 `mechanics` 的 13 个成员取题（`pendulum-oscillation` 已属高中，不在其中），高中卷从 `mechanics-senior` 取题，跨段共用页（拆分前的那种）已不存在，卷内题源不能混学段。
 3. `upgrade-topic-hubs`（章节页正文）：力学章节内容需拆成两份——`mechanics` 与 `mechanics-senior` 同名「力学」但学段不同，`intro` 与正文必须各写一份，不能共用同一段文案。
 
 ### 2.8 首页学段分节的内容量落差
 
 change `layer-nav-by-stage` 落地后，首页的章节入口与演示卡片各拆成「初中」「高中」两节。`acid-base-ph` 改判回初中后，实际读数是 **初中 28 : 高中 5**（章节入口 3 : 1），比 `layer-nav-by-stage` 的 proposal/design 里估的「24 : 9」落差更大——高中条目实为 5 条：`inclined-plane-force-analysis`、`pendulum-oscillation`、`vt-graph`、`air-water-refraction`、`magnet-coil-induction`。
 
+`add-mechanics-longtail-demos` 归档后，5 个新演示全部登记为「初中」，落差扩大到 **初中 33 : 高中 5**（章节入口仍为 3 : 1，因为 `mechanics` 只是成员数从 8 增至 13，没有新增章节）。下表按归档后的实际值记录。
+
 | 分节 | 演示卡片 | 章节入口 |
 | --- | --- | --- |
-| 初中 | 28 | 3（`mechanics`、`optics`、`electromagnetism`） |
+| 初中 | 33 | 3（`mechanics`、`optics`、`electromagnetism`） |
 | 高中 | 5 | 1（`mechanics-senior`） |
 
 视觉后果：高中节只占一行卡片，读者一眼就能看出「高中内容明显偏少」。这不是布局问题，是内容缺口的真实反映，本 change 有意不用筛选器或折叠掩盖它（折叠会让本就不多的高中内容更看不见）。补内容方向：
@@ -313,14 +346,14 @@ change `layer-nav-by-stage` 落地后，首页的章节入口与演示卡片各�
 
 数学、化学、生物各有条目落地，地理仍为 0 覆盖；剩余候选继续按「学段 × 题材」记录，用于后续排序。地理尚未细化到可开工的粒度。
 
-### 3.1 数学（1 个 demo）
+### 3.1 数学（2 个 demo）
 
 `[x]` 已完成　`[ ]` 未开始
 
 | 状态 | 条目 | 学段 | 优先级 | 备注 |
 | --- | --- | --- | --- | --- |
 | [x] | 二次函数图像与参数（纯滑块参数驱动） | 初中 | P0 | `quadratic-function-graph`，change `add-quadratic-function-graph` 已实施并归档 |
-| [ ] | 一次函数图像与 k / b 的意义 | 初中 | P0 | `linear-function`，与二次函数共用「参数 → 图像」骨架，成本低；见第 0 节 |
+| [x] | 一次函数图像与 k / b 的意义 | 初中 | P0 | `linear-function-graph`，change `linear-function-graph` 已实施并归档；与二次函数共用「参数 → 图像」骨架 |
 | [ ] | 勾股定理与图形拼接证明 | 初中 | P1 | `pythagorean`，面积重排动画，交互收益高；见第 0 节 |
 | [ ] | 相似三角形与比例 | 初中 | P1 | `similar-triangles`，拖拽缩放，需另一套骨架；见第 0 节 |
 | [ ] | 圆的性质（圆周角、切线） | 初中 | P1 | `circle-properties`，见第 0 节 |
@@ -562,11 +595,25 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 
 | 优先级 | 议题 | 现状与依据 | 建议做法 | 建议 change |
 | --- | --- | --- | --- | --- |
-| P1 | 全站元数据补齐 | 已随 change `optimize-mechanics-metadata` 收口：31 条全部有 `title`，31 条关键词均 ≥ 8 条（共 312 个，均值 10.06），泛词黑名单（11 个）零命中 | 已落地；后续新增 demo 由 `npm run seo:check` 的六项元数据断言兜底 | 已完成 |
+| P1 | 全站元数据补齐 | 已随 change `optimize-mechanics-metadata` 收口（当时 31 条）；`add-mechanics-longtail-demos` 新增 5 条后实测 38 条全部有 `title`，关键词共 381 个、均值 10.03，无一条低于 8，泛词黑名单（11 个）零命中 | 已落地；后续新增 demo 由 `npm run seo:check` 的六项元数据断言兜底 | 已完成 |
 | P2 | 跨簇重复关键词 | change `split-topic-by-stage` 已清掉电磁学三条（`电磁感应` / `法拉第定律` / `楞次定律`）：初中页改声明「电磁感应现象、导体棒切割磁感线、右手定则、发电机原理」，高中页改声明「法拉第电磁感应定律、楞次定律、磁通量变化率」。仍余 2 条：`函数图像` 被 `quadratic-function-graph` 与 `linear-function-graph` 共用；`化学方程式` 被 `balancing-equations` 与 `metal-activity` 共用。`npm run seo:check` 对这两条只打印告警 | 由后续内容梳理统一改写，按「一个词只由一页承接」重新分配；不跨学科顺手改，避免改动面扩散到非本 change 的页面 | 待排期 |
 | P2 | 重绘范式回归 | 全站 30 个演示的重绘范式已普查完毕，仅 `air-water-refraction` 存在混合写法导致的闭包陈旧，其余均为单一范式 | 保留第 6 节新增的「交互闭环」检查项，新增 demo 时逐条核对 | 流程项，不单开 change |
 
 > 「页面内链与推荐位」（原 P1，建议 change `add-related-demos`）已随 `grow-search-acquisition` 落地，不再排期：每页底部「相关演示」按同 topic 优先派生 3 条，面包屑升级为三段可点击，成员数 ≥3 的 topic 自动产出 hub 页并双向互链。
+
+#### 来自已归档 change `improve-demo-retention` 的遗留验收项
+
+该 change 的功能项已全部落地并归档，以下 7 项是归档时未勾掉的验收/运营动作，按「能否离线做」分成两类，不再占用 change 生命周期：
+
+| 原任务号 | 议题 | 现状 | 建议做法 |
+| --- | --- | --- | --- |
+| 2.9 | 本地零请求验收（可离线） | 代码已按线上域名守卫上报，但未实测 | `localhost` 与 `npm run build:prerender` 下确认对 `googletagmanager.com`、`clarity.ms`、`hm.baidu.com` 零请求，且静态 HTML 未新增脚本标签 |
+| 2.10 | SDK 拦截降级验收（可离线） | 未实测 | 模拟 `clarity.ms` 拦截/超时，确认 GA4 仍收事件、页面无报错、`clarity.q` ≤ 20 条；再模拟 `hm.baidu.com` 拦截 |
+| 2.13 | Clarity API 文档核对（可离线） | 未核对 | 确认事件名字符上限、每会话标签键数、自定义事件是否需面板预注册（本 change 只用 1 个 `slug` 键） |
+| 2.1 | 百度站点域名与 Clarity 桩核对 | 需登录百度后台 | 核对域名是否为 `learn.letsdoit.today`，确认 Clarity project id `zj81ic7h4z` 的桩在 `index.html` 守卫内 |
+| 2.12 | 线上三端事件验证 | 需线上部署 | 4 个事件出现在 GA4 实时报告与 Clarity Events 面板，Clarity 会话带 `slug` 标签，百度侧只新增 PV |
+| 2.14 | 百度 PV 未归零 | 需线上部署 | 已移除 `window._hmt = window._hmt || []`，确认 PV 仍在增长；若归零则恢复该行（不影响 GA4 / Clarity） |
+| 4.6 | GA4 : Clarity 基线回填 | 口径与空表已在本节上方 | 线上流量满 7 天后按事件逐行填实测比值 |
 
 ### 7.4 判读纪律
 
@@ -591,3 +638,15 @@ GA4 的 engagement rate 是「非跳出会话占比」，样本小的页面噪�
 | 待填 | 无数据 | 无数据 | 无数据 | 无数据 | 无数据 | 无数据 | 全站 30 页正文 + FAQPage 上线、hub 页与内链上线 |
 
 > 判读纪律沿用 7.4：单周读数不构成结论。只有当「已编入索引」连续两周上升、且「已抓取未编入索引」同步下降时，才认定正文与结构化数据被有效收录；若曝光上升而点击不动，先查标题与描述，不要继续加正文。
+
+### 8.1 来自已归档 change `grow-search-acquisition` 的遗留项
+
+该 change 的功能项已全部落地并归档，主规格已并入 `openspec/specs/`（`content-depth`、`internal-linking`、`search-visibility`、`topic-hub-pages`）。以下 3 项是归档时未勾掉的外部/运营动作：
+
+| 原任务号 | 议题 | 现状 | 建议做法 |
+| --- | --- | --- | --- |
+| 6.2 | GSC 验证文件 | 未落地：`public/` 中只有百度验证文件与 IndexNow key，无 GSC 文件 | 从 Search Console 后台下载验证文件放入 `public/`，确认 `npm run build` 后 `dist/` 保留且内容逐字一致 |
+| 8.2 | `npm run seo:check` 全绿 | 四项新增校验中仅 GSC 验证文件一项未通过 | 依赖 6.2 |
+| 5.4 | sitemap / OG 重生成与推送 | `public/sitemap.xml` 已含 4 条 `/topic/` 路由，但推送未执行 | 重跑 `npm run sitemap` + `npm run og:image`，再执行 `npm run seo:push` 推送新增 URL |
+
+> `search-visibility` 的「验证文件常驻 public」与「seo:check 覆盖验证文件校验」两条 requirement 当前**未被代码满足**（缺 GSC 文件）。这两条是有意保留的契约，未按「代码未满足就删」处理；补齐 6.2 即自动满足。

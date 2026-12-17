@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useSEO } from '@/hooks/useSEO';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
 import { ParamSlider } from '@/components/demo/ParamSlider';
@@ -157,6 +158,9 @@ const EyeSim: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动物体距离滑块</span>，观察晶状体如何调节，让像始终落在视网膜上。
+          </OperationHint>
           <h3 className="font-semibold text-lg">实验控制</h3>
           <ParamSlider
             label="物体距离"

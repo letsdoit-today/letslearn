@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './components/Dashboard';
@@ -42,6 +42,8 @@ import AtmosphericPressure from './demos/AtmosphericPressure';
 import IceMeltingLevel from './demos/IceMeltingLevel';
 import PressureCutting from './demos/PressureCutting';
 import ForceDiagram from './demos/ForceDiagram';
+import PythagoreanChord from './demos/PythagoreanChord';
+import PythagoreanConverse from './demos/PythagoreanConverse';
 import { PaperPage } from './components/paper/PaperPage';
 import { PaperPrintPage } from './components/paper/PaperPrintPage';
 import Demos from './lib/Meta';
@@ -85,7 +87,24 @@ const demoComponents: Record<string, ComponentType> = {
   'ice-melting-level': IceMeltingLevel,
   'pressure-cutting': PressureCutting,
   'force-diagram': ForceDiagram,
+  'pythagorean-chord': PythagoreanChord,
+  'pythagorean-converse': PythagoreanConverse,
+  'pythagorean-shortest-path': PythagoreanShortestPath,
 };
+
+const PythagoreanShortestPathLazy = lazy(() => import('./demos/PythagoreanShortestPath'));
+
+function PythagoreanShortestPath() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-muted-foreground">正在加载三维演示…</div>
+      }
+    >
+      <PythagoreanShortestPathLazy />
+    </Suspense>
+  );
+}
 
 function App() {
   return (

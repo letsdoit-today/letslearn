@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, FileDown } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
-  paperPdfUrl,
   questionTypeLabels,
   type PaperIndexEntry,
   type QuestionType,
@@ -33,42 +32,10 @@ export function PracticeHeaderCta({ paper }: { paper: PaperIndexEntry }) {
 
 export interface PracticePanelProps {
   paper: PaperIndexEntry;
-  variant?: 'section' | 'sidebar';
 }
 
-export function PracticePanel({ paper, variant = 'section' }: PracticePanelProps) {
+export function PracticePanel({ paper }: PracticePanelProps) {
   const summary = paperTypeSummary(paper);
-
-  if (variant === 'sidebar') {
-    return (
-      <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/[0.04] p-3">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <div className="min-w-0">
-            <div className="text-sm font-semibold leading-tight">本知识点练习</div>
-            <div className="mt-0.5 text-xs text-muted-foreground">
-              共 {paper.count} 题{summary ? ` · ${summary}` : ''}
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to={paper.path}
-            className="flex-1 rounded-md border border-primary/30 bg-background px-3 py-1.5 text-center text-xs font-medium transition-colors hover:bg-primary/10"
-          >
-            在线练习
-          </Link>
-          <a
-            href={paperPdfUrl(paper.slug)}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            PDF
-          </a>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/[0.04] p-3">
@@ -77,7 +44,7 @@ export function PracticePanel({ paper, variant = 'section' }: PracticePanelProps
           共 {paper.count} 题{summary ? ` · ${summary}` : ''}
         </div>
         <div className="mt-0.5 text-xs leading-5 text-muted-foreground">
-          在线作答可展开查看答案与解析；打印版已留出书写空白，可直接打印或下载 PDF。
+          在线作答可展开查看答案与解析；打印视图已留出书写空白，可直接打印。
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -87,13 +54,6 @@ export function PracticePanel({ paper, variant = 'section' }: PracticePanelProps
         >
           在线练习
         </Link>
-        <a
-          href={paperPdfUrl(paper.slug)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-          下载 PDF
-        </a>
       </div>
     </div>
   );

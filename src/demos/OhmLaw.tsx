@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -483,6 +484,9 @@ const OhmLaw: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动电压与电阻滑块</span>，切换导体模式，观察电流读数与 U-I 图像的形状变化。
+          </OperationHint>
           <h3 className="text-lg font-semibold">导体模式</h3>
           <div className="grid grid-cols-2 gap-2">
             {(['fixed', 'bulb'] as ConductorMode[]).map((mode) => (

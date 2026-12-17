@@ -22,6 +22,7 @@
     "@radix-ui/react-slider": "^1.1.2",
     "@radix-ui/react-slot": "^1.0.2",
     "@svgdotjs/svg.js": "^3.2.5",
+    "@types/three": "^0.160.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "katex": "^0.16.47",
@@ -30,7 +31,8 @@
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.11.0",
     "tailwind-merge": "^2.2.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "three": "^0.160.0"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

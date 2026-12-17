@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -583,6 +584,9 @@ const BalancingEquations: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="tap">
+            <span className="font-semibold">用 ± 按钮增减系数</span>，切换方程式，观察配平检查如何逐项通过。
+          </OperationHint>
           <h3 className="text-lg font-semibold">选择方程式</h3>
           <div className="grid grid-cols-2 gap-2">
             {EQUATIONS.map((item) => (

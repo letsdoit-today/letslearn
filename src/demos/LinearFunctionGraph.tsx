@@ -4,6 +4,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -607,6 +608,9 @@ const LinearFunctionGraph: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="hand">
+            <span className="font-semibold">拖动画面上的探针点</span>，或滑动 k、b 滑块，观察斜率与截距如何决定直线。
+          </OperationHint>
           <h3 className="font-semibold text-lg">预设直线</h3>
           <div className="grid grid-cols-2 gap-2">
             {PRESETS.map((preset) => (

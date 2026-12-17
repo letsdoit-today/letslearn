@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -511,6 +512,9 @@ const ElectricPower: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动电压与通电时间滑块</span>，切换用电器，观察实际功率与耗电量如何变化。
+          </OperationHint>
           <h3 className="text-lg font-semibold">选择用电器</h3>
           <div className="space-y-2">
             {APPLIANCES.map((item) => (

@@ -8,16 +8,21 @@
 
 ### Requirement: 跨 topic 归组的 hub
 
-系统 SHALL 支持通过 `src/lib/hubGroups.json` 把多个细分 topic 归组为一个章节 hub；该 hub 的成员 MUST 是归组内各 topic 下演示的并集，且 MUST 由 `demos.json` 的 `topic` 字段派生，MUST NOT 维护成员清单。
+系统 SHALL 支持通过 `src/lib/hubGroups.json` 把多个细分 topic 归组为一个章节 hub；归组 MUST 以 `topicSlug` 标识，MUST NOT 使用章节标题（`mechanics` 与 `mechanics-senior` 的 `title` 同为「力学」，按标题归组会撞车）。该 hub 的成员 MUST 是归组内各 topic 下演示的并集，且 MUST 由 `demos.json` 的 `topicSlug` 字段派生，MUST NOT 维护成员清单。
 
 #### Scenario: 化学归组产出 hub
 
-- **WHEN** `hubGroups.json` 中 `chemistry` 归组包含溶液、化学式与方程式、酸碱盐、微粒构成、金属与置换五个 topic
+- **WHEN** `hubGroups.json` 中 `chemistry` 归组的 `topicSlugs` 为 `solution`、`chemical-formula`、`acid-base-salt`、`particle-model`、`metal-replacement`
 - **THEN** `/topic/chemistry/` 产出，成员为这五个 topic 下全部演示的并集
+
+#### Scenario: 同名章节不被归组
+
+- **WHEN** `mechanics` 与 `mechanics-senior` 的 `title` 同为「力学」且分属不同学段
+- **THEN** 两者各自按 `topicSlug` 派生成员，不因标题相同而被并入同一 hub
 
 #### Scenario: 归组成员随演示变动
 
-- **WHEN** 在 `demos.json` 新增一条 `topic` 属于该归组的演示
+- **WHEN** 在 `demos.json` 新增一条 `topicSlug` 属于该归组的演示
 - **THEN** 该演示自动出现在对应 hub 页，无需修改 `hubGroups.json`
 
 #### Scenario: 归组后成员不足
@@ -36,12 +41,12 @@ hub 页 SHALL 在成员列表之后展示该章节的练习卷入口，条目来
 
 #### Scenario: 有试卷时展示
 
-- **WHEN** 力学 hub 的成员中有 13 个存在试卷
+- **WHEN** `mechanics` hub 的 13 个成员全部存在试卷
 - **THEN** 该 hub 展示 13 条练习卷入口，每条含卷名、题量与链接
 
 #### Scenario: 无试卷时不展示
 
-- **WHEN** 某 hub 的成员都没有成卷试卷
+- **WHEN** 某 hub 的成员都没有成卷试卷（如 `mechanics-senior` 的 3 个高中成员）
 - **THEN** 该 hub 不渲染练习卷区块，也不出现空标题
 
 #### Scenario: 试卷链接可跳转

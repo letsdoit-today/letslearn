@@ -6,6 +6,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -659,6 +660,9 @@ const ForceDiagram: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="hand">
+            <span className="font-semibold">拖动画面中蓝色外力箭头的端点</span>改变方向，或滑动侧栏滑块，再用一键对照检查漏画、多画与画反。
+          </OperationHint>
           <h3 className="text-lg font-semibold">研究对象</h3>
           <div className="grid grid-cols-3 gap-2">
             {(['incline', 'hanging', 'sliding'] as FdScene[]).map((scene) => (

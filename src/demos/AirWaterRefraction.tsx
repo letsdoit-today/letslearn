@@ -4,6 +4,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { toRad, toDeg, snellFresnel } from '@/lib/physics/refraction';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
 import { DemoControls } from '@/components/demo/DemoControls';
@@ -307,12 +308,15 @@ const AirWaterRefraction: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动入射角滑块</span>，或点自动演示，观察折射角如何跟随入射角变化、何时发生全反射。
+          </OperationHint>
           <h3 className="font-semibold text-lg">实验控制</h3>
           <DemoControls
             isPlaying={isPlaying}
             onToggle={() => (isPlaying ? handlePause() : handlePlay())}
             onReset={handleReset}
-            hoverTip={<>点击自动演示，或<p className="font-bold">手动滑动下方的入射角</p>。</>}
+            hoverTip="点击自动演示，入射角自动连续扫描。"
           />
 
           <ParamSlider

@@ -96,6 +96,46 @@ const buildStageGroups = (subjects: SubjectGroup[]): StageGroup[] =>
     };
   }).filter((group) => group.total > 0);
 
+interface NavTarget {
+  stage: string;
+  subjectKey: string;
+  topicKey: string;
+}
+
+// 章节 hub 页在导航里没有独立条目，但能反查它所属的学段与章节，所以同样可以定位到具体链路
+const resolveNavTarget = (path: string): NavTarget | null => {
+  const demo = Demos.find((item) => normalizePath(item.path) === normalizePath(path));
+  if (demo) {
+    return {
+      stage: demo.stage,
+      subjectKey: `${demo.stage}:${demo.category}`,
+      topicKey: `${demo.stage}:${demo.category}:${demo.topicSlug || 'other'}`,
+    };
+  }
+  const hub = hubs.find((item) => normalizePath(item.path) === normalizePath(path));
+  if (hub) {
+    return {
+      stage: hub.stage,
+      subjectKey: `${hub.stage}:${hub.category}`,
+      topicKey: `${hub.stage}:${hub.category}:${hub.slug}`,
+    };
+  }
+  return null;
+};
+
+const ALL_SUBJECT_KEYS = Array.from(
+  new Set(Demos.map((item) => `${item.stage}:${item.category}`)),
+);
+const ALL_TOPIC_KEYS = Array.from(
+  new Set(Demos.map((item) => `${item.stage}:${item.category}:${item.topicSlug || 'other'}`)),
+);
+
+// 除当前页面所在的那一条链路之外，其余学科与章节一律收拢
+const collapsedKeysFor = (target: NavTarget | null) => ({
+  subjects: ALL_SUBJECT_KEYS.filter((key) => key !== target?.subjectKey),
+  topics: ALL_TOPIC_KEYS.filter((key) => key !== target?.topicKey),
+});
+
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const path = location.pathname;
@@ -103,9 +143,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   // 学段是互斥手风琴：同时只展开一个学段，默认展开初中；学科与章节各自独立折叠
-  const [openStage, setOpenStage] = useState<string>(stageOrder[0]);
-  const [collapsedSubjects, setCollapsedSubjects] = useState<string[]>([]);
-  const [collapsedTopics, setCollapsedTopics] = useState<string[]>([]);
+  const [openStage, setOpenStage] = useState<string>(
+    () => resolveNavTarget(location.pathname)?.stage ?? stageOrder[0],
+  );
+  const [collapsedSubjects, setCollapsedSubjects] = useState<string[]>(
+    () => collapsedKeysFor(resolveNavTarget(location.pathname)).subjects,
+  );
+  const [collapsedTopics, setCollapsedTopics] = useState<string[]>(
+    () => collapsedKeysFor(resolveNavTarget(location.pathname)).topics,
+  );
   const [qrOpen, setQrOpen] = useState(false);
   const qrTriggerRef = useRef<HTMLButtonElement>(null);
   const qrDialogRef = useRef<HTMLDivElement>(null);
@@ -170,15 +216,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const toggleSubject = (subjectKey: string) => toggleCollapsed(setCollapsedSubjects, subjectKey);
   const toggleTopic = (topicKey: string) => toggleCollapsed(setCollapsedTopics, topicKey);
 
-  // 进入某个演示页时，自动展开它所在的学段（手风琴）、学科与章节，避免折叠后看不到当前位置
+  // 进入某个页面时，只展开它所在的学段、学科与章节，其余分组全部收拢，避免折叠后看不到当前位置
   useEffect(() => {
-    const demo = Demos.find(d => normalizePath(d.path) === normalizePath(path));
-    if (!demo) return;
-    const subjectKey = `${demo.stage}:${demo.category}`;
-    const topicKey = `${demo.stage}:${demo.category}:${demo.topicSlug || 'other'}`;
-    setOpenStage(demo.stage);
-    setCollapsedSubjects(prev => prev.filter(key => key !== subjectKey));
-    setCollapsedTopics(prev => prev.filter(key => key !== topicKey));
+    const target = resolveNavTarget(path);
+    if (target) setOpenStage(target.stage);
+    const next = collapsedKeysFor(target);
+    setCollapsedSubjects(next.subjects);
+    setCollapsedTopics(next.topics);
   }, [path]);
 
   // 二维码放大浮层：Esc 关闭，打开时把焦点移入浮层

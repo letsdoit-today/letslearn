@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -748,6 +749,9 @@ const HouseholdCircuit: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-3">
+          <OperationHint kind="tap">
+            <span className="font-semibold">切换场景、用电器开关与接线方式</span>，对照漏电时接地与不接地，观察保护装置是否动作。
+          </OperationHint>
           <h3 className="text-lg font-semibold">场景</h3>
           <div className="grid grid-cols-3 gap-2">
             {SCENARIOS.map((scenario) => (

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { trackSliderChange } from '@/hooks/useEngagementEvents';
@@ -13,6 +13,7 @@ export interface ParamSliderProps {
   disabled?: boolean;
   formatValue?: (value: number) => string;
   helper?: ReactNode;
+  snap?: (value: number) => number;
 }
 
 export function ParamSlider({
@@ -25,10 +26,23 @@ export function ParamSlider({
   disabled,
   formatValue,
   helper,
+  snap,
 }: ParamSliderProps) {
   const display = formatValue ? formatValue(value) : String(value);
+  const draggingRef = useRef(false);
+  const stopDragging = () => {
+    draggingRef.current = false;
+  };
   return (
-    <div className="space-y-1">
+    <div
+      className="space-y-1"
+      onPointerDown={() => {
+        draggingRef.current = true;
+      }}
+      onPointerUp={stopDragging}
+      onPointerCancel={stopDragging}
+      onLostPointerCapture={stopDragging}
+    >
       <Label>
         {label}: {display}
       </Label>
@@ -38,7 +52,9 @@ export function ParamSlider({
         max={max}
         step={step}
         disabled={disabled}
-        onValueChange={(vals) => onValueChange(vals[0])}
+        onValueChange={(vals) =>
+          onValueChange(snap && draggingRef.current ? snap(vals[0]) : vals[0])
+        }
         onValueCommit={() => trackSliderChange(label)}
       />
       {helper}

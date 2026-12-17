@@ -5,6 +5,7 @@ import { useSVGScene } from '@/hooks/useSVGScene';
 import { useSimulation } from '@/hooks/useSimulation';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -766,6 +767,9 @@ const MagnetCoilInduction: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-3">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动时间滑块</span>，或点自动演示，对照插入、停留、拔出各阶段的电动势大小。
+          </OperationHint>
           <DemoControls
             isPlaying={sim.isRunning}
             onToggle={sim.toggle}

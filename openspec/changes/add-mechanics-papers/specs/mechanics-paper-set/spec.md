@@ -8,7 +8,7 @@
 
 ### Requirement: 力学 13 卷全部成卷且题量在区间内
 
-系统 SHALL 为 `friction-inclined-plane`、`pressure`、`buoyancy`、`lever-balance`、`pulley`、`work-energy`、`motion-graph`、`falling-ball`、`force-diagram`、`friction-factors`、`ice-melting-level`、`atmospheric-pressure`、`pressure-cutting` 十三个 slug 各产出一份试卷；每卷题量 MUST 不少于 5 题、不多于 12 题。`pendulum-oscillation` MUST NOT 出卷（其内容属简谐振动，超出初中范围）。
+系统 SHALL 为 `friction-inclined-plane`、`pressure`、`buoyancy`、`lever-balance`、`pulley`、`work-energy`、`motion-graph`、`falling-ball`、`force-diagram`、`friction-factors`、`ice-melting-level`、`atmospheric-pressure`、`pressure-cutting` 十三个 slug 各产出一份试卷；每卷题量 MUST 不少于 5 题、不多于 12 题。`pendulum-oscillation` MUST NOT 出卷：其内容属简谐振动，已由 `split-topic-by-stage` 迁入 `mechanics-senior`（高中），不在本套初中卷范围内。
 
 #### Scenario: 每卷达到成卷门槛
 
@@ -23,7 +23,7 @@
 #### Scenario: 高中内容被出卷
 
 - **WHEN** `src/questions/` 下出现 `pendulum-oscillation` 目录
-- **THEN** 构建失败并提示该演示的内容学段超出初中，不应纳入本套卷
+- **THEN** 构建失败并提示该演示属 `mechanics-senior` 的高中学段内容，不应纳入本套初中卷
 
 
 ### Requirement: 题型矩阵

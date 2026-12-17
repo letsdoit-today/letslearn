@@ -36,6 +36,9 @@ import atmosphericPressure from './atmospheric-pressure';
 import iceMeltingLevel from './ice-melting-level';
 import pressureCutting from './pressure-cutting';
 import forceDiagram from './force-diagram';
+import pythagoreanChord from './pythagorean-chord';
+import pythagoreanConverse from './pythagorean-converse';
+import pythagoreanShortestPath from './pythagorean-shortest-path';
 
 export type DemoSection = {
   heading: string;
@@ -99,6 +102,9 @@ const registry: Record<string, DemoContent> = {
   'ice-melting-level': iceMeltingLevel,
   'pressure-cutting': pressureCutting,
   'force-diagram': forceDiagram,
+  'pythagorean-chord': pythagoreanChord,
+  'pythagorean-converse': pythagoreanConverse,
+  'pythagorean-shortest-path': pythagoreanShortestPath,
 };
 
 export const getDemoContent = (slug: string): DemoContent => {

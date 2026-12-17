@@ -5,6 +5,7 @@ import { useSimulation } from '@/hooks/useSimulation';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { DemoControls } from '@/components/demo/DemoControls';
@@ -542,12 +543,15 @@ const PhotosynthesisRespiration: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-3">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动时刻滑块</span>，或点自动演示，扫描昼夜，观察光合与呼吸速率此消彼长的过程。
+          </OperationHint>
           <h3 className="font-semibold text-lg">昼夜扫描</h3>
           <DemoControls
             isPlaying={sim.isRunning}
             onToggle={sim.toggle}
             onReset={handleReset}
-            hoverTip="点击自动演示，昼夜连续循环；也可以拖动下方时间轴定位到任意时刻。"
+            hoverTip="点击自动演示，昼夜连续循环。"
           />
           <ParamSlider
             label="时刻"

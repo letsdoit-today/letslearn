@@ -6,6 +6,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { calculateThinLens, imageTypeText } from '@/lib/physics/lens';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
 import { DemoControls } from '@/components/demo/DemoControls';
@@ -424,12 +425,17 @@ const ConcaveLensSim: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="hand">
+            <span className="font-semibold">拖动画面中的物体箭头</span>，或
+            <span className="font-semibold">滑动物距滑块</span>，改变物距，
+            观察虚像的大小和位置如何随之变化。
+          </OperationHint>
           <h3 className="font-semibold text-lg">实验控制</h3>
           <DemoControls
             isPlaying={animating}
             onToggle={() => (animating ? handlePause() : handlePlay())}
             onReset={handleReset}
-            hoverTip={<>点击自动演示，或<p className="font-bold">拖动画面中的物体 / 滑动下方滑块</p>调整物距。</>}
+            hoverTip="点击自动演示，物距自动连续变化。"
           />
 
           <ParamSlider

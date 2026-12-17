@@ -25,6 +25,11 @@ hub 内容 SHALL 从 `src/lib/hubContent/<hub-slug>.json` 读取，包含 `formu
 - **WHEN** 内容文件只有 `formulas` 而没有 `examPoints`
 - **THEN** 只渲染公式速查区块，不渲染考点清单区块
 
+#### Scenario: 同名章节各有一份内容文件
+
+- **WHEN** `mechanics` 与 `mechanics-senior` 的 `title` 同为「力学」，但各自有 `hubContent/mechanics.json` 与 `hubContent/mechanics-senior.json`
+- **THEN** 两个 hub 分别读取自己 slug 对应的文件，内容互不共用，也不回退到另一份
+
 ### Requirement: 引用必须落在 hub 成员集合内
 
 `formulas` 与 `examPoints` 中引用的演示 slug SHALL 全部属于该 hub 的成员集合；引用不存在的演示 MUST 使构建失败。`learningOrder` 中的 slug MUST 是成员子集且不重复；出现非成员或重复项时构建 SHALL 告警但 MUST NOT 阻断。

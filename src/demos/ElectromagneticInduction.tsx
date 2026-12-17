@@ -5,6 +5,7 @@ import { useSVGScene } from '@/hooks/useSVGScene';
 import { useSimulation } from '@/hooks/useSimulation';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -690,11 +691,14 @@ const ElectromagneticInduction: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-3">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动时间滑块</span>，或点自动演示，逐帧观察感应电流方向与安培力的变化。
+          </OperationHint>
           <DemoControls
             isPlaying={sim.isRunning}
             onToggle={sim.toggle}
             onReset={sim.reset}
-            hoverTip="点击自动演示，或用下方时间滑块逐帧观察电流方向与安培力的变化。"
+            hoverTip="点击自动演示，自动播放运动过程。"
           />
 
           <div className="space-y-1">

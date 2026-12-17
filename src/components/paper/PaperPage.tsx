@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { FileDown, Printer } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
-import { getPaper, paperIndex, paperPdfUrl } from '@/lib/questions';
+import { getPaper, paperIndex } from '@/lib/questions';
 import { siteName, siteUrl } from '@/lib/site';
 import { PaperView } from './PaperView';
 
@@ -26,7 +26,7 @@ export function PaperPage() {
   useSEO(
     paper && entry
       ? {
-          title: `${paper.name}专题练习 - 在线练习与打印下载 | ${siteName}`,
+          title: `${paper.name}专题练习 - 在线练习与打印 | ${siteName}`,
           description: stripHtml(paper.introHtml).slice(0, 150),
           keywords: [paper.name, `${paper.name}练习题`, `${paper.name}专题训练`, `${paper.topic}练习`].join(
             ','
@@ -84,7 +84,7 @@ export function PaperPage() {
         <div>
           <h1 className="text-lg font-semibold">{paper.name} · 专题练习</h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            共 {entry.count} 题 · 支持在线作答与打印下载
+            共 {entry.count} 题 · 支持在线作答与打印
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -95,13 +95,6 @@ export function PaperPage() {
             <Printer className="h-4 w-4" aria-hidden="true" />
             打印视图
           </Link>
-          <a
-            href={paperPdfUrl(slug)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <FileDown className="h-4 w-4" aria-hidden="true" />
-            下载 PDF
-          </a>
         </div>
       </div>
 

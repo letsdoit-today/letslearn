@@ -79,5 +79,3 @@ export const questionTypeLabels: Record<QuestionType, string> = {
   fill: '填空题',
   calc: '解答题',
 };
-
-export const paperPdfUrl = (slug: string): string => `/papers/${slug}.pdf`;

@@ -6,6 +6,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -576,6 +577,9 @@ const LeverBalance: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-3">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动两侧的力、力臂与施力角滑块</span>，观察杠杆平衡状态与力臂的变化。
+          </OperationHint>
           <h3 className="font-semibold text-lg">场景切换</h3>
           <div className="grid grid-cols-2 gap-2">
             {(Object.keys(SCENE_LABELS) as LeverScene[]).map((id) => (

@@ -87,6 +87,18 @@ export const palette = {
   mathRoot: '#2563eb', // blue-600 与 x 轴交点
   mathProbe: '#0ea5e9', // sky-500 探针与升降小三角
   mathBaseline: '#cbd5e1', // slate-300 基准线 y = x
+  mathLine: '#7c3aed', // violet-600 水平直线 y = m 与交点
+
+  // 几何（颜色即语义，全站统一）
+  geoTriangle: '#0f766e', // teal-700 直角三角形填充与描边
+  geoSquareA: '#2563eb', // blue-600 直角边 a 上的正方形
+  geoSquareB: '#16a34a', // green-600 直角边 b 上的正方形
+  geoSquareC: '#ea580c', // orange-600 斜边 c 上的正方形
+  geoHypotenuse: '#dc2626', // red-600 斜边 / 弦
+  geoRightAngle: '#7c3aed', // violet-600 直角标记
+  geoFold: '#db2777', // pink-600 折痕与折叠后的虚影
+  geoPathAlt: '#f59e0b', // amber-500 未被选中的候选路径
+  geoPathBest: '#be123c', // rose-700 最短路径
 
   // 生物（颜色即语义，全站统一）
   bioDominant: '#16a34a', // green-600 显性性状

@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -490,6 +491,9 @@ const Electromagnet: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-3">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动电流与匝数滑块</span>，观察磁感线的疏密与磁性强弱如何变化。
+          </OperationHint>
           <h3 className="text-lg font-semibold">线圈参数</h3>
           <ParamSlider
             label="电流 I"

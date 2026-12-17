@@ -3,7 +3,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 
 import { rootDir, SITE_URL, readDemos } from './demo-sources.js';
-import { findTopicLabelConflicts, readTopics } from './lib/hubs.js';
+import { deriveHubs, findTopicLabelConflicts, readTopics } from './lib/hubs.js';
 import { allUrls } from './seo-targets.js';
 import { collectPapers } from './lib/questions.js';
 import { discoverKey } from './indexnow.js';
@@ -106,6 +106,18 @@ const MECHANICS_CLUSTER = [
   'atmospheric-pressure',
   'ice-melting-level',
   'pressure-cutting',
+];
+
+// 勾股定理簇：三个页面分别承接拼图证明、逆定理与最短路径，簇内关键词同样互不重复。
+const PYTHAGOREAN_CLUSTER = [
+  'pythagorean-chord',
+  'pythagorean-converse',
+  'pythagorean-shortest-path',
+];
+
+const KEYWORD_CLUSTERS = [
+  { name: '力学簇', slugs: MECHANICS_CLUSTER },
+  { name: '勾股定理簇', slugs: PYTHAGOREAN_CLUSTER },
 ];
 
 // 争议词 → 唯一承接页面。只做「不重复」会留下谁都没写的空洞，因此同时要求指定页面必须声明。
@@ -288,25 +300,32 @@ export function auditDemoMetadata(demos, { getContent = loadContentModule, topic
       owners.get(keyword).push(demo.slug);
     }
   }
-  const mechanicsSet = new Set(MECHANICS_CLUSTER);
   const clusterConflicts = [];
   for (const [keyword, slugs] of owners) {
     if (slugs.length < 2) continue;
-    const mechanicsSlugs = slugs.filter((slug) => mechanicsSet.has(slug));
-    if (mechanicsSlugs.length >= 2) {
-      clusterConflicts.push(`${keyword}: ${mechanicsSlugs.join(' / ')}`);
-    } else {
+    let inAnyCluster = false;
+    for (const cluster of KEYWORD_CLUSTERS) {
+      const set = new Set(cluster.slugs);
+      const inCluster = slugs.filter((slug) => set.has(slug));
+      if (inCluster.length >= 2) {
+        inAnyCluster = true;
+        clusterConflicts.push(`${cluster.name}：${keyword}: ${inCluster.join(' / ')}`);
+      }
+    }
+    if (!inAnyCluster) {
       warnings.push(`关键词「${keyword}」被 ${slugs.join(' / ')} 同时声明（跨簇重复，仅告警）`);
     }
   }
   if (clusterConflicts.length) {
     errors.push(
-      `力学簇内出现关键词重复声明（每个词只应由一个页面承接）:\n${clusterConflicts
+      `簇内出现关键词重复声明（每个词只应由一个页面承接）:\n${clusterConflicts
         .map((item) => `    - ${item}`)
         .join('\n')}`,
     );
   } else {
-    passes.push(`力学簇内 ${MECHANICS_CLUSTER.length} 个演示的关键词无重复`);
+    passes.push(
+      `关键词簇（${KEYWORD_CLUSTERS.map((cluster) => `${cluster.name} ${cluster.slugs.length} 个`).join('、')}）内均无重复`,
+    );
   }
 
   const unowned = [];
@@ -322,9 +341,11 @@ export function auditDemoMetadata(demos, { getContent = loadContentModule, topic
     passes.push(`归属表 ${Object.keys(KEYWORD_OWNERS).length} 个争议词均由指定页面承接`);
   }
 
-  const unknownMechanics = MECHANICS_CLUSTER.filter((slug) => !demos.some((demo) => demo.slug === slug));
-  if (unknownMechanics.length) {
-    errors.push(`MECHANICS_CLUSTER 中的 slug 不存在于 demos.json: ${unknownMechanics.join(', ')}`);
+  for (const cluster of KEYWORD_CLUSTERS) {
+    const unknown = cluster.slugs.filter((slug) => !demos.some((demo) => demo.slug === slug));
+    if (unknown.length) {
+      errors.push(`${cluster.name}的 slug 列表中以下条目不存在于 demos.json: ${unknown.join(', ')}`);
+    }
   }
 
   const descMisses = demos
@@ -340,14 +361,15 @@ export function auditDemoMetadata(demos, { getContent = loadContentModule, topic
     passes.push(`全部演示 description 前 ${DESCRIPTION_WINDOW} 字内含主关键词`);
   }
 
-  const missingExample = MECHANICS_CLUSTER.filter((slug) => {
+  const exampleClusters = KEYWORD_CLUSTERS.flatMap((cluster) => cluster.slugs);
+  const missingExample = exampleClusters.filter((slug) => {
     const content = getContent(slug);
     return !content || !content.example || !content.example.stem || !content.example.analysis;
   });
   if (missingExample.length) {
-    errors.push(`以下力学演示缺少典型例题（example.stem 与 example.analysis 均必填）:\n${missingExample.map((slug) => `    - ${slug}`).join('\n')}`);
+    errors.push(`以下演示缺少典型例题（example.stem 与 example.analysis 均必填）:\n${missingExample.map((slug) => `    - ${slug}`).join('\n')}`);
   } else {
-    passes.push(`力学簇 ${MECHANICS_CLUSTER.length} 个演示均提供典型例题`);
+    passes.push(`关键词簇 ${exampleClusters.length} 个演示均提供典型例题`);
   }
 
   return { passes, errors, warnings };
@@ -364,6 +386,25 @@ export function runChecks({
   const check = (condition, passMessage, errorMessage) => {
     if (condition) passes.push(passMessage);
     else errors.push(errorMessage);
+  };
+
+  // 分享图文件名由 Meta.tsx 的 og-<slug>.jpg 约定固定，缺一张就是一处 404。
+  // 这里只做存在性门禁，生成仍交给 scripts/gen-og-image.js（需要浏览器，不放进 build）。
+  const checkOgImages = () => {
+    const slugs = [
+      'dashboard',
+      ...readDemos().map((demo) => demo.slug),
+      ...deriveHubs().map((hub) => 'topic-' + hub.slug),
+    ];
+    const missing = slugs.filter(
+      (slug) => !fs.existsSync(path.join(publicDir, 'og-' + slug + '.jpg')),
+    );
+    check(
+      missing.length === 0,
+      '全部 ' + slugs.length + ' 个页面的 og:image 分享图均已生成',
+      '以下页面缺少分享图（运行 npm run og:image 补齐）:\n' +
+        missing.map((slug) => '    - og-' + slug + '.jpg').join('\n'),
+    );
   };
 
   const checkKeyFile = () => {
@@ -605,6 +646,7 @@ export function runChecks({
   checkTopicLabels();
   checkContentDepth();
   checkFaqJsonLd();
+  checkOgImages();
 
   return { passes, errors, warnings };
 }

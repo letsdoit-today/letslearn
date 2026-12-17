@@ -11,6 +11,8 @@
 - `validateFigure` 只校验 `figure` 以 `/` 开头且 `public/` 下文件存在，图形路径在网页版与 PDF 中同源。
 - 既有校验：单卷题量 < 5 失败、任意两卷 Jaccard > 0.5 失败。
 
+当前成员分布：`mechanics` 13 个初中成员（本 change 的卷集范围）、`mechanics-senior` 3 个高中成员（不在范围内）。
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -70,13 +72,13 @@ PDF 走浏览器打印，SVG 矢量在打印与缩放下都清晰，位图在 A4
 
 ### 7. `pendulum-oscillation` 不建卷
 
-该演示的正文（回复力沿切向分量、等时性、周期只与摆长和重力加速度有关）与画布读数都在简谐振动层面，`T=2π√(l/g)` 属高中内容。三个可选方案都试过，都不如直接不出卷：
+该演示的正文（回复力沿切向分量、等时性、周期只与摆长和重力加速度有关）与画布读数都在简谐振动层面，`T=2π√(l/g)` 属高中内容。`split-topic-by-stage` 已把它迁入 `mechanics-senior`（高中），因此它本就不在本套初中卷的 13 个成员里。三个可选方案都不如直接不出卷：
 
 - **只取初中可用部分出卷**（周期与摆长定性关系、等时性、能量转化）：初中教材里单摆并不作为独立知识点出现，这样拼出的卷在考点上无出处，等于自造课程。
-- **把整卷按高中出**：页面与 hub 都标注初中，题干与标注矛盾。
-- **不出卷**：唯一不留矛盾的选项。代价是 `pendulum-oscillation` 演示页不会出现「本知识点练习」入口，力学 hub 的练习卷聚合区显示 13/14。
+- **把整卷按高中出**：应作为独立的高中卷集规划；混进本 change 会让 `mechanics` hub 的练习区块出现学段混杂。
+- **不出卷**：唯一不留矛盾的选项。代价是 `pendulum-oscillation` 演示页不会出现「本知识点练习」入口，`mechanics` hub 的练习卷聚合区显示 13/13（该 hub 13 个成员全部有卷）。
 
-同时在 `scripts/lib/questions.js` 加 `PAPER_EXCLUDED_SLUGS = ['pendulum-oscillation']`，出现该目录时构建失败，避免执行时顺手补卷。该演示的学段标注问题由 `optimize-mechanics-metadata` 复核，不在本 change 处理。
+同时在 `scripts/lib/questions.js` 加 `PAPER_EXCLUDED_SLUGS = ['pendulum-oscillation']`，出现该目录时构建失败，避免执行时顺手补卷。高中力学卷（含 `inclined-plane-force-analysis`、`pendulum-oscillation`、`vt-graph`）另立 change，不在本轮范围。
 
 ## Risks / Trade-offs
 

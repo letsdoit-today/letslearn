@@ -2,7 +2,7 @@
 
 ## 1. 归组数据与派生（两侧同步）
 
-- [ ] 1.1 新增 `src/lib/hubGroups.json`，声明 `chemistry` 归组（`topics` 为溶液、化学式与方程式、酸碱盐、微粒构成、金属与置换五个 topic）
+- [ ] 1.1 新增 `src/lib/hubGroups.json`，声明 `chemistry` 归组：`topicSlugs` 为 `solution`、`chemical-formula`、`acid-base-salt`、`particle-model`、`metal-replacement`。键名用 `topicSlugs`，与 `demos.json` 的 `topicSlug` 同名对齐；MUST NOT 用章节标题，因为 `mechanics` 与 `mechanics-senior` 的 `title` 同为「力学」
 - [ ] 1.2 改造 `src/lib/hubs.ts`：读取 `hubGroups.json`，归组 hub 的成员取归组内各 topic 的并集，细分 topic 自身成员不足 3 时仍不出页
 - [ ] 1.3 改造 `scripts/lib/hubs.js` 的 `deriveHubs()`，与前端保持同一规则，确认 `npm run sitemap` 产出 `/topic/chemistry/`
 - [ ] 1.4 在 `scripts/lib/hubs.js` 增加归组校验：`hubGroups.json` 中引用的 topic 必须存在于 `topics.json`，否则抛出错误
@@ -10,11 +10,12 @@
 
 ## 2. 内容数据与引用校验
 
-- [ ] 2.1 新增 `src/lib/hubContent/mechanics.json`（`formulas`、`examPoints`、`learningOrder`），覆盖力学核心公式与考点，引用 slug 全部为力学成员
-- [ ] 2.2 新增 `src/lib/hubContent/chemistry.json`，覆盖五个化学 topic 的核心公式与考点
-- [ ] 2.3 在 `scripts/lib/hubs.js` 增加内容校验：`formulas`/`examPoints` 引用非成员 slug 时抛错；`learningOrder` 出现非成员或重复项时告警
-- [ ] 2.4 把 `src/lib/hubContent/` 与 `src/lib/hubGroups.json` 加入 `seo-targets.js` 的 `HUB_SOURCES`，确认改动触发全量推送
-- [ ] 2.5 在 `scripts/lib/hubs.js` 的 `hubSourcePaths` 加入内容文件，确认 hub 页 lastmod 反映内容变更
+- [ ] 2.1 新增 `src/lib/hubContent/mechanics.json`（`formulas`、`examPoints`、`learningOrder`），覆盖初中力学核心公式与考点，引用 slug 全部落在 `mechanics` 的 13 个成员内
+- [ ] 2.2 新增 `src/lib/hubContent/mechanics-senior.json`，覆盖高中力学（临界角、v-t 图像、简谐振动）的公式与考点，引用 slug 全部落在 `mechanics-senior` 的 3 个成员内；文案与 `mechanics.json` 逐句独立，不得复用初中段表述
+- [ ] 2.3 新增 `src/lib/hubContent/chemistry.json`，覆盖五个化学 topic 并集（5 个成员）的核心公式与考点
+- [ ] 2.4 在 `scripts/lib/hubs.js` 增加内容校验：`formulas`/`examPoints` 引用非成员 slug 时抛错；`learningOrder` 出现非成员或重复项时告警
+- [ ] 2.5 把 `src/lib/hubContent/` 与 `src/lib/hubGroups.json` 加入 `seo-targets.js` 的 `HUB_SOURCES`，确认改动触发全量推送
+- [ ] 2.6 在 `scripts/lib/hubs.js` 的 `hubSourcePaths` 加入内容文件，确认 hub 页 lastmod 反映内容变更
 
 ## 3. 渲染改造
 
@@ -29,16 +30,16 @@
 
 - [ ] 4.1 有内容文件时，hub title 覆盖章节名 + 学段 + 「知识点」+「公式」，description 首句给出演示数量与三块内容
 - [ ] 4.2 无内容文件时沿用既有模板，title/description 不出现「公式」字样
-- [ ] 4.3 确认力学 hub 与力学演示页的 title 互不重复，不出现同一主关键词抢占
+- [ ] 4.3 确认 `/topic/mechanics/`、`/topic/mechanics-senior/` 与对应力学演示页的 title 互不重复，两个同名 hub 的 title 也要能区分学段，不出现同一主关键词抢占
 
 ## 5. 验收
 
 - [ ] 5.1 `npm run lint` 与 `npm run typecheck` 通过
 - [ ] 5.2 `npm run sitemap` 后确认 `public/sitemap.xml` 新增 `/topic/chemistry/`，`npm run seo:check` 通过
 - [ ] 5.3 `npm run og:image` 后确认产出 `public/og-topic-chemistry.jpg`，缺图时脚本报错退出
-- [ ] 5.4 `npm run build:prerender` 后确认 `/topic/mechanics/` 与 `/topic/chemistry/` 的静态 HTML 中包含公式的 KaTeX 渲染结果、考点清单与学习顺序文本
+- [ ] 5.4 `npm run build:prerender` 后确认 `/topic/mechanics/`、`/topic/mechanics-senior/` 与 `/topic/chemistry/` 的静态 HTML 中包含公式的 KaTeX 渲染结果、考点清单与学习顺序文本
 - [ ] 5.5 确认首页出现「化学」章节入口，点击可跳转 `/topic/chemistry/`
-- [ ] 5.6 确认 `/topic/mechanics/` 的练习卷聚合区在 `add-mechanics-papers` 落地后显示 13 条入口（14 个成员中 `pendulum-oscillation` 无卷，属预期；若该 change 未完成则区块不渲染，也属预期）
+- [ ] 5.6 确认 `/topic/mechanics/` 的练习卷聚合区在 `add-mechanics-papers` 落地后显示 13 条入口（13 个成员全部有卷；`pendulum-oscillation` 已迁入 `mechanics-senior`，不在该 hub 成员内）；同时确认 `/topic/mechanics-senior/` 的 3 个成员均无试卷，该区块不渲染
 - [ ] 5.7 `npm run verify:layout` 通过，确认 hub 页新增区块未破坏布局约束
 
 ## Workflow follow-up

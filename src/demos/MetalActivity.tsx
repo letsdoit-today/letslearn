@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -551,6 +552,9 @@ const MetalActivity: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="tap">
+            <span className="font-semibold">点选金属与盐溶液（或稀酸）</span>，观察能否反应，以及气泡、颜色与沉淀的变化。
+          </OperationHint>
           <h3 className="text-lg font-semibold">选择金属</h3>
           <div className="grid grid-cols-3 gap-2">
             {SELECTABLE_METALS.map((symbol) => (

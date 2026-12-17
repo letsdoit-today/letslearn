@@ -6,6 +6,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -519,6 +520,9 @@ const PlaneMirror: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="hand">
+            <span className="font-semibold">拖动箭头的下端移动物体、上端改变高度</span>，滑动倾角滑块，观察像的位置与大小变化。
+          </OperationHint>
           <h3 className="font-semibold text-lg">实验控制</h3>
           <ParamSlider
             label="镜面倾角"

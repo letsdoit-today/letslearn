@@ -7,16 +7,16 @@
 1. 演示页的「本知识点练习」入口全部不展示——现有 spec 规定题量不足成卷门槛时不渲染入口，于是力学页既拿不到练习页的收录，也拿不到「概念 → 练习」的转化。
 2. 计算类查询（压强计算、机械效率计算、浮力计算、杠杆平衡计算、速度图像分析）在站内完全没有承接页面，而这类查询是初中物理搜索量最稳定的一块。
 
-力学 14 个演示的装置与公式都已固定，补题是纯内容工作，边际成本低、可增量上线，且能直接复用现成的 KaTeX 编译、答案折叠、打印视图与 PDF 导出链路。
+`mechanics` 章节的 13 个初中演示装置与公式都已固定（`add-mechanics-longtail-demos` 已归档，`force-diagram` 等 5 个新演示已在库），补题是纯内容工作，边际成本低、可增量上线，且能直接复用现成的 KaTeX 编译、答案折叠、打印视图与 PDF 导出链路。
 
-**本 change 排在 `add-mechanics-longtail-demos` 之后**，因此 `force-diagram` 等 5 个新演示在出卷时已存在。这样力学 hub 的练习入口不会出现「有演示、无练习」的空窗，`upgrade-topic-hubs` 的练习卷聚合区也能一次覆盖全部成员。
+本 change 只覆盖 `mechanics` 的 13 个初中成员：`mechanics-senior` 的 3 个高中演示（`inclined-plane-force-analysis`、`pendulum-oscillation`、`vt-graph`）不在本套卷范围内。这样 `mechanics` hub 的练习入口不会出现「有演示、无练习」的空窗，`upgrade-topic-hubs` 的练习卷聚合区也能一次覆盖该 hub 的全部成员。
 
 ## What Changes
 
 - 为 13 个力学页各建一个题目目录，每卷 5–12 题，全部走现有 Markdown + frontmatter 格式：
   - 既有 8 卷：`friction-inclined-plane`、`pressure`、`buoyancy`、`lever-balance`、`pulley`、`work-energy`、`motion-graph`、`falling-ball`。
-  - 新增 5 卷（依赖 `add-mechanics-longtail-demos`）：`force-diagram`、`friction-factors`、`ice-melting-level`、`atmospheric-pressure`、`pressure-cutting`。
-- `pendulum-oscillation` **不建卷**：该演示的正文与画布都在简谐振动层面（回复力、等时性、`T=2π√(l/g)`），属高中内容，强行出「初中物理」卷会出现题干用高中公式、页面标注初中的矛盾。同时它暴露了一个既有问题（该演示被归在初中力学 topic 下），本 change 不处理，由 `optimize-mechanics-metadata` 复核学段标注。
+  - 新增 5 卷（`add-mechanics-longtail-demos` 已归档，演示已在库）：`force-diagram`、`friction-factors`、`ice-melting-level`、`atmospheric-pressure`、`pressure-cutting`。
+- `pendulum-oscillation` **不建卷**：该演示的正文与画布都在简谐振动层面（回复力、等时性、`T=2π√(l/g)`），属高中内容。`split-topic-by-stage` 已把它迁入 `mechanics-senior`（高中），因此它本就不在本套初中卷的 13 个成员内；`PAPER_EXCLUDED_SLUGS` 守卫仍保留，防止执行时顺手把高中演示补进初中卷。若后续需要高中卷，应另立 change。
 - 每卷满足题型矩阵与组内难度递进：至少覆盖 3 种题型（单选 / 多选 / 判断 / 填空 / 计算），同一题型组内难度按 1→3 递增（试卷页按题型分组编号，全卷难度递增在此结构下不可行，见 design）。
 - 需要装置的题目统一使用 `figure` 字段指向 `public/figures/<slug>/`，图形随构建校验存在性，网页版与 PDF 共用同一份图形。
 - 试卷页新增「返回对应演示」入口，卷首说明（`intro.md`）补上本卷考点清单，把「练习 → 概念」的回流补上。

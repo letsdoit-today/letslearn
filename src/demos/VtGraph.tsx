@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -293,6 +294,9 @@ const MotionGraph = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动初速度、加速度与时间滑块</span>，观察 v-t 图上的点与阴影面积如何随运动状态同步变化。
+          </OperationHint>
           <h3 className="text-lg font-semibold">运动状态</h3>
           <div className="grid grid-cols-3 gap-2">
             {(Object.keys(STATE_LABELS) as MotionState[]).map((state) => (

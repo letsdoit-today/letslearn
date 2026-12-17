@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { getPaper, paperIndex, paperPdfUrl } from '@/lib/questions';
+import { getPaper, paperIndex } from '@/lib/questions';
 import { PaperView } from './PaperView';
 
 declare global {
@@ -31,12 +31,6 @@ export function PaperPrintPage() {
       <div className="print-toolbar no-print">
         <span className="text-sm font-medium">{paper.name} · 打印视图</span>
         <span className="flex items-center gap-2">
-          <a
-            href={paperPdfUrl(slug)}
-            className="rounded-md border px-3 py-1.5 text-sm font-medium"
-          >
-            下载 PDF
-          </a>
           <button
             type="button"
             onClick={() => window.print()}

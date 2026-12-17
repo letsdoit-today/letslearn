@@ -6,6 +6,7 @@ import { useSimulation } from '@/hooks/useSimulation';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { simulateFallingBall, type FallingBallState } from '@/lib/physics/fallingBall';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -204,12 +205,15 @@ const FallingBall: React.FC = () => {
 
             <DemoSidebar>
                 <div className="space-y-4">
+                    <OperationHint kind="slider">
+                        <span className="font-semibold">拖动时间滑块</span>，或点自动演示；改变液体与球体的密度，对比浮沉与下落快慢。
+                    </OperationHint>
                     <h3 className="font-semibold text-lg">实验控制</h3>
                     <DemoControls
                         isPlaying={sim.isRunning}
                         onToggle={sim.toggle}
                         onReset={sim.reset}
-                        hoverTip={<>点击自动演示，或<p className="font-bold">手动滑动下方的时间轴</p>以控制时间。</>}
+                        hoverTip="点击自动演示，连续播放下落过程。"
                     />
 
                     <div className="space-y-3">

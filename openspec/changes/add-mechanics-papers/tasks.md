@@ -1,13 +1,13 @@
 # Tasks
 
-> 前置条件：本 change 在 `add-mechanics-longtail-demos` 归档后开始，第四批依赖其 5 个新演示的正文与考点已写完。
+> 前置条件已满足：`add-mechanics-longtail-demos` 已归档（2026-12-16），`force-diagram` 等 5 个新演示的正文与考点已在库；`mechanics` 现有 13 个初中成员，可直接开工。
 
 ## 1. 校验与渲染改造（先改代码，后写题）
 
 - [ ] 1.1 在 `scripts/lib/questions.js` 的 `collectPapers` 增加单卷题量上限校验（>12 报错），确认既有两卷与 5 题下限校验不冲突
 - [ ] 1.2 增加题型矩阵校验（每卷 `type` 种类 ≥3，否则报错），确认基线两卷仍通过
 - [ ] 1.3 增加组内难度非递减校验（同 `type` 组内 `difficulty` 必须非递减，组内 ≤2 题只告警），确认报错信息能指出具体文件
-- [ ] 1.4 增加 `PAPER_EXCLUDED_SLUGS = ['pendulum-oscillation']` 校验，用临时创建该目录验证会失败并提示学段超出初中
+- [ ] 1.4 增加 `PAPER_EXCLUDED_SLUGS = ['pendulum-oscillation']` 校验（该演示已迁入 `mechanics-senior`，属高中），用临时创建该目录验证会失败并提示学段超出初中
 - [ ] 1.5 在 `src/components/paper/PaperPage.tsx` 卷首渲染「返回对应演示」入口（取该卷 `demoSlug` 集合去重），确认打印视图不含该入口
 - [ ] 1.6 `npm run questions` 与 `npm run build` 在无新题情况下通过，确认改造未破坏既有链路
 
@@ -59,4 +59,4 @@
 ## Workflow follow-up
 
 - 归档后把 13 卷题量记录到 `ROADMAP.md`，作为后续补卷与题型扩展的基线。
-- `pendulum-oscillation` 的学段标注由 `optimize-mechanics-metadata` 复核；若确认属高中内容，则其练习卷应作为独立的高中学段内容另行规划，不在本轮范围。
+- `pendulum-oscillation` 的学段已由 `split-topic-by-stage` 定为高中并迁入 `mechanics-senior`；高中力学卷（含 `inclined-plane-force-analysis`、`vt-graph`）作为独立 change 另行规划，不在本轮范围。

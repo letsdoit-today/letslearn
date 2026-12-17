@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -451,6 +452,9 @@ const ParticleModel: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="tap">
+            <span className="font-semibold">点选变化类型与预设实例</span>，观察分子排列、间距和运动状态的差异。
+          </OperationHint>
           <h3 className="text-lg font-semibold">变化类型</h3>
           <div className="grid grid-cols-2 gap-2">
             {(['physical', 'chemical'] as ChangeType[]).map((type) => (

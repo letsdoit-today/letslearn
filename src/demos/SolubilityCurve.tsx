@@ -5,6 +5,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
 import { Button } from '@/components/ui/button';
 import { DemoPage, SimulationCanvas, DemoSidebar } from '@/components/demo/DemoPage';
+import { OperationHint } from '@/components/demo/OperationHint';
 import { CanvasLegend } from '@/components/demo/CanvasLegend';
 import { DemoMain } from '@/components/demo/DemoMain';
 import { KpiBar, type KpiItem } from '@/components/demo/KpiBar';
@@ -380,6 +381,9 @@ const SolubilityCurve: React.FC = () => {
 
       <DemoSidebar>
         <div className="space-y-4">
+          <OperationHint kind="slider">
+            <span className="font-semibold">拖动温度与加入溶质滑块</span>，观察曲线上的点如何移动、何时达到饱和并析出晶体。
+          </OperationHint>
           <h3 className="font-semibold text-lg">溶质选择</h3>
           <div className="grid grid-cols-3 gap-2">
             {SOLUTE_KINDS.map((kind) => (
