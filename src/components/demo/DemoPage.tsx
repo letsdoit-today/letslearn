@@ -12,6 +12,7 @@ import { RevisitBar } from '@/components/demo/RevisitBar';
 import { DemoContent } from '@/components/demo/DemoContent';
 import { RelatedDemos } from '@/components/demo/RelatedDemos';
 import { DemoSection } from '@/components/demo/DemoSection';
+import { VideoLinks } from '@/components/demo/VideoLinks';
 import {
   MobilePracticeStrip,
   PracticeHeaderCta,
@@ -54,9 +55,13 @@ export function SimulationCanvas({
 }
 
 export function DemoSidebar({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const slug = pathname.replace(/^\/+|\/+$/g, '');
+
   return (
     <div data-demo-sidebar className="w-full xl:w-80 space-y-6">
       {children}
+      <VideoLinks slug={slug} />
     </div>
   );
 }
