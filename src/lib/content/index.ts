@@ -39,6 +39,7 @@ import forceDiagram from './force-diagram';
 import pythagoreanChord from './pythagorean-chord';
 import pythagoreanConverse from './pythagorean-converse';
 import pythagoreanShortestPath from './pythagorean-shortest-path';
+import pythagoreanFigure from './pythagorean-figure';
 
 export type DemoSection = {
   heading: string;
@@ -105,6 +106,7 @@ const registry: Record<string, DemoContent> = {
   'pythagorean-chord': pythagoreanChord,
   'pythagorean-converse': pythagoreanConverse,
   'pythagorean-shortest-path': pythagoreanShortestPath,
+  'pythagorean-figure': pythagoreanFigure,
 };
 
 export const getDemoContent = (slug: string): DemoContent => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Polygon, Polyline, Rect, Text } from '@svgdotjs/svg.js';
 import { useSEO } from '@/hooks/useSEO';
 import { useSVGScene } from '@/hooks/useSVGScene';
@@ -568,9 +569,12 @@ const PythagoreanChord: React.FC = () => {
             正方形，面积就是 c²，而不是「看起来像正方形」。
           </PrincipleCard>
           <PrincipleCard title="和毕达哥拉斯图的关系">
-            毕达哥拉斯图是把 a²、b²、c² 三个正方形分别挂在直角三角形的三条边上，用面积拼接说明
-            两边之和等于斜边正方形；弦图则是把同一个等式压进一个大正方形里，用「整体 = 部分和」
-            来证。两者是同一结论的两种摆放方式，本页只用弦图，避免把两种图混成一张。
+            毕达哥拉斯图是把 a²、b²、c² 三个正方形分别挂在直角三角形的三条边上，再用等积变换把两块小正方形搬进斜边正方形；弦图则是把同一个等式压进一个大正方形里，用「整体 = 部分和」
+            来证。两者是同一结论的两种摆放方式，那条路径已经单独做成
+            <Link className="text-primary underline-offset-4 hover:underline" to="/pythagorean-figure/">
+              毕达哥拉斯图证明
+            </Link>
+            演示；本页只用弦图，避免把两种图混成一张。
           </PrincipleCard>
           <PrincipleCard title="右栏堆叠条在读什么">
             右栏把 a² 与 b² 首尾相接排成一条，再单独画一条 c²。两条的长度都由同一比例尺绘制，

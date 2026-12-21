@@ -44,6 +44,7 @@ import PressureCutting from './demos/PressureCutting';
 import ForceDiagram from './demos/ForceDiagram';
 import PythagoreanChord from './demos/PythagoreanChord';
 import PythagoreanConverse from './demos/PythagoreanConverse';
+import PythagoreanFigure from './demos/PythagoreanFigure';
 import { PaperPage } from './components/paper/PaperPage';
 import { PaperPrintPage } from './components/paper/PaperPrintPage';
 import Demos from './lib/Meta';
@@ -90,6 +91,7 @@ const demoComponents: Record<string, ComponentType> = {
   'pythagorean-chord': PythagoreanChord,
   'pythagorean-converse': PythagoreanConverse,
   'pythagorean-shortest-path': PythagoreanShortestPath,
+  'pythagorean-figure': PythagoreanFigure,
 };
 
 const PythagoreanShortestPathLazy = lazy(() => import('./demos/PythagoreanShortestPath'));
