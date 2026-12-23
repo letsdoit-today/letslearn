@@ -70,6 +70,7 @@ export const palette = {
   curve: '#1e293b', // slate-800 溶解度曲线
   chemAtom: '#0ea5e9', // sky-500 原子（默认元素）
   chemAtomAlt: '#f59e0b', // amber-500 第二种元素的原子
+  chemCarbon: '#334155', // slate-700 碳原子（球棍模型中深色的碳）
   chemMolecule: '#0f766e', // teal-700 分子键连线与轮廓
   chemReactant: '#2563eb', // blue-600 反应物侧标注
   chemProduct: '#16a34a', // green-600 生成物侧标注

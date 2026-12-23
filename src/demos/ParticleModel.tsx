@@ -48,6 +48,7 @@ const ARROW_X2 = 422;
 const ELEMENT_FILLS: Record<ElementId, string> = {
   H: palette.chemAtom,
   O: palette.chemAtomAlt,
+  C: palette.chemCarbon,
 };
 
 const TYPE_COLORS: Record<ChangeType, string> = {
@@ -413,11 +414,11 @@ const ParticleModel: React.FC = () => {
           <PrincipleCard title="分子与原子">
             分子是保持物质化学性质的最小粒子，原子是化学变化中的最小粒子。
             分子由原子构成，例如 1 个水分子由 2 个氢原子和 1 个氧原子构成，
-            1 个氢分子由 2 个氢原子构成，1 个氧分子由 2 个氧原子构成。
+            1 个二氧化碳分子由 1 个碳原子和 2 个氧原子构成，1 个氢分子由 2 个氢原子构成，1 个氧分子由 2 个氧原子构成。
           </PrincipleCard>
           <PrincipleCard title="物理变化的微观本质">
             物理变化中分子本身没有改变，改变的只是分子之间的间隔和排列方式。
-            水的蒸发是分子间隔变大、排列变松散；水的凝固是分子间隔变小、排列变紧密。
+            水的蒸发是分子间隔变大、排列变松散；二氧化碳的凝华是分子间隔变小、排列变紧密，气态二氧化碳变成固态干冰。
             前后分子种类和数目完全相同，没有产生新分子。
           </PrincipleCard>
           <PrincipleCard title="化学变化的微观本质">
@@ -440,6 +441,7 @@ const ParticleModel: React.FC = () => {
           items={[
             { label: '氢原子', color: palette.chemAtom },
             { label: '氧原子', color: palette.chemAtomAlt },
+            { label: '碳原子', color: palette.chemCarbon },
             { label: '分子键', color: palette.chemMolecule },
             { label: '分子间隔', color: palette.reference },
             { label: '反应物', color: palette.chemReactant },

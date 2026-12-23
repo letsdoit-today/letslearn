@@ -5,9 +5,9 @@
  * 不含任何随时间变化的量，便于参数驱动与端到端断言。
  */
 
-export type ElementId = 'H' | 'O';
+export type ElementId = 'H' | 'O' | 'C';
 
-export type MoleculeId = 'H2' | 'O2' | 'H2O';
+export type MoleculeId = 'H2' | 'O2' | 'H2O' | 'CO2';
 
 export type ChangeType = 'physical' | 'chemical';
 
@@ -55,11 +55,21 @@ export const MOLECULES: Record<MoleculeId, MoleculeSpec> = {
       { element: 'H', dx: 8, dy: -6 },
     ],
   },
+  CO2: {
+    id: 'CO2',
+    formula: 'CO₂',
+    name: '二氧化碳分子',
+    atoms: [
+      { element: 'C', dx: 0, dy: 0 },
+      { element: 'O', dx: -12, dy: 0 },
+      { element: 'O', dx: 12, dy: 0 },
+    ],
+  },
 };
 
-export const ATOM_RADII: Record<ElementId, number> = { H: 7, O: 9 };
+export const ATOM_RADII: Record<ElementId, number> = { H: 7, O: 9, C: 8 };
 
-export const ELEMENT_NAMES: Record<ElementId, string> = { H: '氢原子', O: '氧原子' };
+export const ELEMENT_NAMES: Record<ElementId, string> = { H: '氢原子', O: '氧原子', C: '碳原子' };
 
 export interface ParticleSide {
   label: string;
@@ -78,6 +88,7 @@ export interface ParticleInstance {
 }
 
 const water = (count: number): MoleculeId[] => Array.from({ length: count }, () => 'H2O' as MoleculeId);
+const co2 = (count: number): MoleculeId[] => Array.from({ length: count }, () => 'CO2' as MoleculeId);
 
 export const PARTICLES: ParticleInstance[] = [
   {
@@ -89,12 +100,12 @@ export const PARTICLES: ParticleInstance[] = [
     after: { label: '水蒸气', note: '水分子间隔变大、向四周散开', molecules: water(6), layout: 'loose' },
   },
   {
-    id: 'freezing',
-    label: '水的凝固',
+    id: 'deposition',
+    label: '二氧化碳的凝华',
     type: 'physical',
-    summary: '液态水放热变成冰，分子本身没有改变，只是分子间隔变小、排列变得规整紧密。',
-    before: { label: '液态水', note: '水分子可以相对滑动', molecules: water(6), layout: 'normal' },
-    after: { label: '冰', note: '水分子间隔变小、排列紧密', molecules: water(6), layout: 'tight' },
+    summary: '气态二氧化碳降温凝华成固态干冰，分子本身没有改变，只是分子间隔变小、排列变得紧密。',
+    before: { label: '气态二氧化碳', note: '二氧化碳分子间隔大、向四周散开', molecules: co2(6), layout: 'loose' },
+    after: { label: '干冰', note: '二氧化碳分子间隔变小、排列紧密', molecules: co2(6), layout: 'tight' },
   },
   {
     id: 'combustion',
@@ -231,7 +242,7 @@ export function layoutMolecules(
 }
 
 export function moleculeCounts(molecules: MoleculeId[]): Record<MoleculeId, number> {
-  const counts: Record<MoleculeId, number> = { H2: 0, O2: 0, H2O: 0 };
+  const counts: Record<MoleculeId, number> = { H2: 0, O2: 0, H2O: 0, CO2: 0 };
   molecules.forEach((id) => {
     counts[id] += 1;
   });
@@ -239,7 +250,7 @@ export function moleculeCounts(molecules: MoleculeId[]): Record<MoleculeId, numb
 }
 
 export function atomCounts(molecules: MoleculeId[]): Record<ElementId, number> {
-  const counts: Record<ElementId, number> = { H: 0, O: 0 };
+  const counts: Record<ElementId, number> = { H: 0, O: 0, C: 0 };
   molecules.forEach((id) => {
     MOLECULES[id].atoms.forEach((atom) => {
       counts[atom.element] += 1;
@@ -265,19 +276,21 @@ export function computeParticleStats(instance: ParticleInstance): ParticleStats 
   const beforeCounts = moleculeCounts(instance.before.molecules);
   const afterCounts = moleculeCounts(instance.after.molecules);
 
-  const atomConserved = beforeAtoms.H === afterAtoms.H && beforeAtoms.O === afterAtoms.O;
+  const atomConserved =
+    beforeAtoms.H === afterAtoms.H && beforeAtoms.O === afterAtoms.O && beforeAtoms.C === afterAtoms.C;
   const moleculeChanged =
     beforeCounts.H2 !== afterCounts.H2 ||
     beforeCounts.O2 !== afterCounts.O2 ||
-    beforeCounts.H2O !== afterCounts.H2O;
+    beforeCounts.H2O !== afterCounts.H2O ||
+    beforeCounts.CO2 !== afterCounts.CO2;
 
   return {
     beforeAtoms,
     afterAtoms,
     beforeMolecules: instance.before.molecules.length,
     afterMolecules: instance.after.molecules.length,
-    beforeTotalAtoms: beforeAtoms.H + beforeAtoms.O,
-    afterTotalAtoms: afterAtoms.H + afterAtoms.O,
+    beforeTotalAtoms: beforeAtoms.H + beforeAtoms.O + beforeAtoms.C,
+    afterTotalAtoms: afterAtoms.H + afterAtoms.O + afterAtoms.C,
     atomConserved,
     moleculeChanged,
   };
@@ -291,7 +304,7 @@ export interface ParticlePreset {
 
 export const PARTICLE_PRESETS: ParticlePreset[] = [
   { id: 'evaporation', label: '水的蒸发', instanceId: 'evaporation' },
-  { id: 'freezing', label: '水的凝固', instanceId: 'freezing' },
+  { id: 'deposition', label: '二氧化碳的凝华', instanceId: 'deposition' },
   { id: 'combustion', label: '氢气燃烧', instanceId: 'combustion' },
   { id: 'electrolysis', label: '水的电解', instanceId: 'electrolysis' },
 ];
