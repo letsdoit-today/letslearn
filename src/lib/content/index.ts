@@ -40,6 +40,7 @@ import pythagoreanChord from './pythagorean-chord';
 import pythagoreanConverse from './pythagorean-converse';
 import pythagoreanShortestPath from './pythagorean-shortest-path';
 import pythagoreanFigure from './pythagorean-figure';
+import keplerTelescope from './kepler-telescope';
 
 export type DemoSection = {
   heading: string;
@@ -107,6 +108,7 @@ const registry: Record<string, DemoContent> = {
   'pythagorean-converse': pythagoreanConverse,
   'pythagorean-shortest-path': pythagoreanShortestPath,
   'pythagorean-figure': pythagoreanFigure,
+  'kepler-telescope': keplerTelescope,
 };
 
 export const getDemoContent = (slug: string): DemoContent => {

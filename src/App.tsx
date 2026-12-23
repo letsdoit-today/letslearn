@@ -11,6 +11,7 @@ import ConvexLensSim from './demos/ConvexLensSim';
 import ConcaveLensSim from './demos/ConcaveLensSim';
 import LensImagingRules from './demos/LensImagingRules';
 import EyeSim from './demos/EyeSim';
+import KeplerTelescope from './demos/KeplerTelescope';
 import LeverBalance from './demos/LeverBalance';
 import PendulumOscillation from './demos/PendulumOscillation';
 import ElectromagneticInduction from './demos/ElectromagneticInduction';
@@ -57,6 +58,7 @@ const demoComponents: Record<string, ComponentType> = {
   'concave-lens': ConcaveLensSim,
   'lens-imaging-rules': LensImagingRules,
   'eye-simulation': EyeSim,
+  'kepler-telescope': KeplerTelescope,
   'lever-balance': LeverBalance,
   'pendulum-oscillation': PendulumOscillation,
   'electromagnetic-induction': ElectromagneticInduction,

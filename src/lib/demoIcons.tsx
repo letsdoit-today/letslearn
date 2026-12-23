@@ -9,6 +9,7 @@ const iconMap: Record<string, ComponentType<{ className?: string }>> = {
   'concave-lens': Glasses,
   'lens-imaging-rules': BookOpen,
   'eye-simulation': EyeIcon,
+  'kepler-telescope': Crosshair,
   'lever-balance': Scale,
   'pendulum-oscillation': Gauge,
   'electromagnetic-induction': Magnet,
