@@ -6,7 +6,7 @@
     xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
     <url>
         <loc>https://learn.letsdoit.today/</loc>
-        <lastmod>2026-12-23T13:08:43.000Z</lastmod>
+        <lastmod>2026-12-23T13:37:35.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -60,6 +60,7 @@
     </url>
     <url>
         <loc>https://learn.letsdoit.today/kepler-telescope/</loc>
+        <lastmod>2026-12-23T13:37:35.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -281,7 +282,7 @@
     </url>
     <url>
         <loc>https://learn.letsdoit.today/topic/optics/</loc>
-        <lastmod>2026-12-21T14:22:42.000Z</lastmod>
+        <lastmod>2026-12-23T13:37:35.000Z</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
